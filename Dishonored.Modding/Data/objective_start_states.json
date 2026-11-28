@@ -1,0 +1,381 @@
+{
+ "0": {},
+ "1": {
+  "Ovrsr_Objectives.Ovrsr_KillOverseerCambell": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 2,
+     "hidden": false
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    }
+   ]
+  },
+  "Ovrsr_Objectives.Ovrsr_GetBlackBook": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 0,
+     "hidden": false
+    }
+   ]
+  }
+ },
+ "2": {
+  "Brothel_Objectives.Members_of_Parliament": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 2,
+     "hidden": false
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": false
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    }
+   ]
+  },
+  "Brothel_Objectives.Emily": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 1,
+     "hidden": false
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    }
+   ]
+  }
+ },
+ "3": {},
+ "4": {
+  "Boyle_Objectives.BoyleAssassination": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 2,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 1,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    }
+   ]
+  },
+  "Boyle_Objectives.PendeltonsNote": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 1,
+     "hidden": false
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    }
+   ]
+  }
+ },
+ "5": {},
+ "6": {},
+ "7": {},
+ "8": {
+  "Lighthouse_Objectives.Island_Obj": {
+   "state": 0,
+   "hidden": false,
+   "tasks": [
+    {
+     "state": 1,
+     "hidden": false
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    },
+    {
+     "state": 0,
+     "hidden": true
+    }
+   ]
+  }
+ }
+}

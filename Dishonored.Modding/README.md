@@ -1,0 +1,272 @@
+# Dishonored.Modding
+
+A C# library for controlling Dishonored (2012, Steam build 8335061) from a separate program. It talks to the
+[native bridge](../native/README.md) and knows nothing about the mods built on it.
+
+**The rule:** the library gives access to the game and never changes how it behaves by itself. It has things to call once
+(start a mission, move the player, give an item, save) and things to observe (pickups, notes, flags, completions). Rules
+that keep running or decide what should happen, such as hiding checks, keeping inventory across a replay, returning to a
+particular hub, or judging chaos per mission, belong to the mod.
+
+## Quick start
+
+Start the game, inject the bridge, then:
+
+```csharp
+using Dishonored.Modding;
+
+await using var game = await DishonoredGame.ConnectAsync();
+
+// Story flags
+bool? ready = await game.StoryFlags.GetAsync("SF_Overseer", "Ovrsr_BoatmanReady");
+await game.StoryFlags.SetAsync("SF_Overseer", "Ovrsr_BoatmanReady", false);
+
+// Pickups
+var coin = PickupId.Parse("L_Bridge_Part1a_Script.DisAbstractItemPickup_43");
+PickupState state = await game.Pickups.GetStateAsync(coin);
+await game.Pickups.DestroyAsync([coin]);
+
+// Level state: forget a level's saved state so it is fresh next time it loads
+await game.LevelStates.DiscardAsync("L_TowerRtrn_Int_P", "L_TowerRtrn_Yard_P");
+```
+
+## Replaying a mission
+
+```csharp
+// After the last save load, from the hub:
+var report = await game.Missions.StartAsync(Mission.Boyle);
+await game.Missions.WaitUntilLoadedAsync(Mission.Boyle);
+
+// Objectives the mission adds later stay hidden until revealed, so keep this running during the mission:
+using var missionOver = new CancellationTokenSource();
+var reveal = game.Objectives.KeepRevealedAsync(Mission.Boyle, missionOver.Token);
+```
+
+`StartAsync` runs `ResetAsync` (hides the mission's dialogue history, clears its own story flags, resets its objectives,
+discards stale level state) and fires the game's own start event. It supports Missions 0 to 8. After abandoning a mission
+partway, pass `new MissionStartOptions { LevelReset = MissionLevelReset.Full }`. `ResetAsync` on its own makes a mission
+fresh without starting it, for example before the player talks to Samuel.
+
+The mission's own scripts run as they always do: the Prison and the Flooded District take the player's gear. Keeping it is
+the mod's choice: `Inventory.BackupAndClearAsync()` before the start and `Inventory.RestoreFromBackupAsync()` after, plus
+`Missions.RestorePrisonHudAsync()` for the HUD and hand mark the Prison hides.
+
+`StartOutsiderDreamAsync` and `WaitUntilOutsiderDreamLoadedAsync` replay the Outsider dream. It ends where it always
+does, in the first hub bedroom, and gives its rune again.
+
+Optional skips, each a call the mod chooses to make: `MissionStartOptions.SkipIntro` (Flooded District),
+`SkipPrisonInterrogationAsync`, `SkipFloodedIntroAsync`, and `SetOutsiderDreamSkippedAsync` (the first hub bed wakes the
+player without the dream; call it after every load). The dream skip gives nothing the dream gives:
+`Grants.GiveHeartAsync()`, `Player.ShowHudAsync()` (mana bar) and `Player.SetHandMarkAsync(true)` are separate calls.
+
+Where a mission ends up is the game's: each mission travels to its normal next hub visit, and Mission 8 plays the ending.
+Changing that (back to the bed, to the visit the player left from) is replay policy and belongs to the mod. If the player is already in the mission's first level, `WaitUntilLoadedAsync` returns early.
+
+Hub levels keep removed pickups across replays. `game.LevelStates.DiscardAllAsync()` inside a mission brings them back, but
+it also restores everything the player already took.
+
+## The player, saves and scripts
+
+```csharp
+string map = await game.Player.CurrentMapAsync();
+PlayerPlacement? here = await game.Player.ReadPlacementAsync();
+await game.Player.TeleportAsync(new PlayerPlacement(-1418, -812, 1425, 0, 5120, 0));
+bool canMove = await game.Player.HasControlAsync();   // no cutscene, not faded out
+
+string? file = await game.Saves.SaveAsync(99);   // waits for the file
+await game.Saves.LoadAsync(99);                  // returns at once; the load follows
+
+await game.Sequences.FireInputAsync($"{GamePaths.MainSequence}.fromBoyle_toHub.SeqAct_ActivateRemoteEvent_4");
+```
+
+`GamePaths` has the paths of the objects that always exist (player, controller, world info, main sequence) for raw
+bridge calls. Only fire Kismet nodes that lead nowhere dangerous: a level change at the wrong time can soft-lock the game.
+
+## Inventory
+
+```csharp
+PlayerInventory carried = await game.Inventory.ReadAsync();
+Console.WriteLine($"{carried.Coins} coins, {carried.Runes} runes");
+
+// The game's own gear backup, as Mission 6 uses it:
+await game.Inventory.BackupAndClearAsync();
+bool restored = await game.Inventory.RestoreFromBackupAsync();
+
+// Match counts to an earlier read (coins, runes, elixirs, ammo, item quantities). Returns what the player lacks entirely:
+var (missingItems, missingKeys) = await game.Inventory.SetCountsAsync(earlier);
+```
+
+## Giving items
+
+```csharp
+await game.Grants.GiveCoinsAsync(100);
+await game.Grants.GiveRunesAsync(1);
+await game.Grants.GivePowerAsync(Power.DarkVision, 1);
+await game.Grants.GiveUpgradeAsync("SilentRunning");
+await game.Grants.GiveRandomBoneCharmAsync();
+await game.Grants.GiveAmmoAsync(AmmoType.Bolt, 5);
+await game.Grants.GiveElixirAsync(ElixirType.Mana, 1);
+await game.Grants.GiveWeaponAsync(Weapon.SpringRazor);
+await game.Grants.GiveKeyAsync("Piero's Workshop Key");
+```
+
+- A save load rolls back grants, so the caller must keep its own record and top up after each load.
+- Abstract items stack: giving a blueprint twice leaves a quantity of 2, so grant one-time items only once.
+- While `Inventory.HasBackupAsync()` is true, hold coins, ammo, elixirs, keys and items. The game's restore overwrites them.
+
+## Events and chaos
+
+```csharp
+await game.Events.StartAsync();
+await foreach (PickupCollected taken in game.Events.Pickups.ReadAllAsync())
+    Console.WriteLine($"{taken.Pickup} ({taken.Tweak})");
+
+ChaosStatus chaos = await game.Chaos.ReadAsync();
+bool high = Chaos.IsHighOnEndScreen(missionNumber: 3, chaos.Level);
+```
+
+`PickupCollected` fires when the player takes a pickup. It does not fire when a script removes one or a save load restores
+a level. A book (which stays in the world) is not reported here, because the game gives nothing; see Notes below. A letter is reported here once the game takes it into the journal. A script-spawned
+pickup has a new name on every load, so identify it by `Tweak` and `Position`.
+
+## Mission completion and story flags
+
+```csharp
+game.Monitor.Start();
+
+await foreach (MissionCompleted done in game.Monitor.Completions.ReadAllAsync())
+    Console.WriteLine($"Mission {done.MissionNumber}: {done.Stats}");
+
+await foreach (StoryFlagRaised flag in game.Monitor.FlagsRaised.ReadAllAsync())
+    Console.WriteLine($"{flag.FlagSet}.{flag.Flag}");
+```
+
+- `Monitor.Ticked` hands every look (about twice a second) to the mod as a `MonitorTick`: the story flags before and now,
+  whether a save loaded, the map, whether the end screen is open, and any completion. Build rules on it.
+- Chaos is the game's running total. Judging it per mission run is a mod rule, which can be built on `Ticked`.
+- A save load is never reported as a flag turning on.
+- Flags can rise again on a replay, so keep your own record of what you have already handled.
+
+## Notes
+
+```csharp
+await game.Notes.StartAsync();
+await foreach (NoteRead read in game.Notes.Reads.ReadAllAsync())
+    Console.WriteLine($"{read.Kind}: {read.Name}");   // Letter, Book or Audiograph
+```
+
+- **Letters** (written notes) are taken into the journal after the reading screen closes. They are also reported in
+  `game.Events.Pickups` at that moment, which the game's own give function does not do.
+- **Books, ledgers, plaques and maps** stay in the world, so they never reach `Pickups`. Only `Notes.Reads` sees them.
+- **Audiographs** are played from a player object. They are detected by polling its playing flag.
+- Every read is reported, first or repeat, so keep your own record of what you have already handled. A read from the
+  journal is not reported.
+- How it works: the bridge raises `PickupUsed` each time a pickup's give function runs, with `|given=0` or `|given=1`
+  at the end of the detail ([protocol](../docs/protocol.md)). The reading screen opens from inside that call.
+
+## Shops
+
+```csharp
+var entries = await game.Shop.ReadEntriesAsync(Shop.Piero);          // while the hub is loaded
+
+// An upgrade with no effect, with the same path every session:
+string standIn = await game.Shop.CreateStandInAsync(10034, "Mario's Power Star");
+await game.Shop.SetItemAsync(Shop.Piero, 34, standIn);
+await game.Shop.SetTextAsync(Shop.Piero, 34, "Mario's Power Star", "An item for Player2.");
+
+await game.Shop.StartAsync();
+game.Shop.BuyClicked += () => { /* then look at the owned upgrades */ };
+bool bought = (await game.Shop.ReadOwnedUpgradesAsync()).Contains(standIn);
+await game.Shop.RemoveOwnedUpgradeAsync(standIn);
+```
+
+- The shop hides an entry once the player owns what it sells.
+- Griff's shop lists no upgrades, so pointing one of his entries at any upgrade hides it. To sell something there, use a
+  renamed copy of a pickup:
+
+```csharp
+var entry = (await game.Shop.ReadEntriesAsync(Shop.Griff))[2];
+var display = await game.Shop.CreateDisplayItemAsync(20002, "Mario's Power Star", "An item for Player2.", entry.Item);
+await game.Shop.SetItemAsync(Shop.Griff, 2, display.Pickup);
+await game.Shop.SetTextAsync(Shop.Griff, 2, "Mario's Power Star", "An item for Player2.");
+// after BuyClicked:
+if (await game.Shop.HoldsItemAsync(display.Item)) await game.Shop.RemoveItemAsync(display.Item);
+```
+ `SetPrerequisiteAsync` changes what must be owned first.
+- A load puts the original entries back and blanks stand-in names, so apply changes again.
+- Which entries to change, and what happens on a purchase, is the mod's rule.
+
+## Showing another item on a pickup
+
+```csharp
+var coin = PickupId.Parse("L_Bridge_Part1a_Script.DisAbstractItemPickup_43");
+await game.PickupDisplays.ShowAsync(coin, "Mario's Power Star");
+
+// When the player takes it, game.Events.Pickups reports WasRedirected = true.
+await game.PickupDisplays.AddFoundAsync(FoundStat.Coins, 5);  // keep the end screen's totals complete
+await game.PickupDisplays.ShowMessageAsync("Sent Mario's Power Star to Player2");
+```
+
+The crosshair and popup show the given name, nothing is granted, and the game removes the pickup as usual. A save load
+restores every pickup, so apply displays again after each load. Notes stay in the world, so call `RestoreAsync` once one
+has been taken.
+
+## Building your own detectors
+
+The library reports raw observations. Rules about what counts as a check belong to the caller:
+
+```csharp
+game.Events.PickupTaken += pickup => { /* every pickup, with tweak and position */ };
+game.Events.ScriptEvent += e => { /* anything you watch with events.watch, such as a shop's Req_BuyItem */ };
+game.Monitor.Ticked += async tick => { /* every story flag, the map, the end screen, and whether a save loaded */ };
+```
+
+For example, a mod can detect scripted rewards and shop purchases from these, judge non-lethal, ghost and low chaos
+from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStatesAsync` and `DestroyAsync`.
+
+## API
+
+| Member | Purpose |
+|---|---|
+| `DishonoredGame.ConnectAsync` | Connects and checks the protocol version and game build |
+| `game.StoryFlags` | Read and change story flags by name |
+| `game.Pickups` | Check and destroy placed pickups |
+| `game.LevelStates` | Discard saved level state |
+| `game.Missions` | Reset and start Missions 0 to 8, optional intro skips, the Prison HUD |
+| `game.Player` | The map, the player's placement and control, and teleporting |
+| `game.Saves` | Save to and load numbered slots |
+| `game.Sequences` | Fire nodes of the game's Kismet scripts |
+| `game.Menu` | A list menu drawn over the game: `ShowAsync(rows)` returns the chosen key. Opening it is the caller's job |
+| `game.Overlay` | Draws panels, text and images over the game |
+| `game.Input` | Takes keys from the game for menus, and reads the mouse |
+| `game.Monitor` | Mission completions, story flags turning on, and a tick with the flags, map and end screen |
+| `game.PickupDisplays` | Show another item on a pickup, adjust Found totals, show HUD messages |
+| `game.Events` | Pushed events, such as pickups collected |
+| `game.Shop` | Read and change shop entries, make stand-ins and display items, read or remove what a purchase gave |
+| `game.Notes` | Letters, books and audiographs being read or played |
+| `game.Chaos` | Read the chaos score and level |
+| `game.Grants` | Give items, powers, upgrades and charms |
+| `game.Abilities` | Read powers, upgrades and charms |
+| `game.Inventory` | Read and set what the player carries, and use the game's gear backup |
+| `game.Dialogue` | Hide played conversations |
+| `game.Objectives` | Reset and reveal mission objectives |
+| `game.Bridge` | The raw bridge, for anything without a typed action yet |
+
+## Rules the library follows
+
+- **Story flags are changed in place.** A flag with no entry on the player yet cannot be set, and `SetAsync` throws
+  `StoryFlagNotFoundException`. Rewriting the array as a whole empties every entry.
+- **A destroy is verified.** `DestroyAsync` checks `bDeleteMe` and retries, then reports what happened to each pickup.
+- **A missing pickup in a loaded level counts as removed.** A restored level can leave destroyed pickups out of the
+  actor list entirely.
+- **A discard only counts if it runs after the last load and before the level is entered.** A load replaces memory
+  with the save's own snapshots.
+- **A timed-out command may have partly run.** Re-check state before retrying.
+
+## Command-line tool
+
+`Dishonored.Tool` exposes the same actions for manual use:
+
+```powershell
+dotnet run --project Dishonored.Tool -- help
+```

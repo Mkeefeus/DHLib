@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Dishonored.Modding</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Every public API must be documented. -->
+    <WarningsAsErrors>CS1591</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Data\story_flags.csv" LogicalName="Dishonored.Modding.story_flags.csv" />
+    <EmbeddedResource Include="Data\story_flag_missions.csv" LogicalName="Dishonored.Modding.story_flag_missions.csv" />
+    <EmbeddedResource Include="Data\objective_start_states.json" LogicalName="Dishonored.Modding.objective_start_states.json" />
+  </ItemGroup>
+
+</Project>

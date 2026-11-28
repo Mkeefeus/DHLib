@@ -1,0 +1,707 @@
+flag_set,flag,missions
+SF_BearPits_AfterTowerReturn,Callista_PlayerUsed,
+SF_BearPits_AfterTowerReturn,Conspirators_Busy,Hub6
+SF_BearPits_AfterTowerReturn,Havelock_BarksDepleted,Hub6
+SF_BearPits_AfterTowerReturn,LydiaAndWallace_Busy,Hub6
+SF_BearPits_AfterTowerReturn,Martin_BarksDepleted,Hub6
+SF_BearPits_AfterTowerReturn,Martin_PlayerUsed,Hub6
+SF_BearPits_AfterTowerReturn,Pendleton_BarksDepleted,Hub6
+SF_BearPits_AfterTowerReturn,Samuel_CorvoBetrayed_Finished,Hub6
+SF_BearPits_Conspiracy,Announcement01A_Played,Hub1
+SF_BearPits_Conspiracy,Announcement01B_Played,
+SF_BearPits_Conspiracy,Announcement02A_Played,
+SF_BearPits_Conspiracy,Announcement02B_Played,Hub2
+SF_BearPits_Conspiracy,Announcement03_Played,Hub3
+SF_BearPits_Conspiracy,Announcement04A_Played,
+SF_BearPits_Conspiracy,Announcement04B_Played,
+SF_BearPits_Conspiracy,Announcement05_Played,
+SF_BearPits_Conspiracy,Announcement06_Played,Hub6
+SF_BearPits_Conspiracy,Announcement07_Played,
+SF_BearPits_Conspiracy,Announcement_AlternateVoiceUsed,
+SF_BearPits_Conspiracy,Got_DLC_Book1,Hub
+SF_BearPits_Conspiracy,Got_DLC_Book2,Hub
+SF_BearPits_Conspiracy,Got_DLC_Book3,Hub
+SF_BearPits_Conspiracy,Got_DLC_Book4,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm01A,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm01B,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm01C,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm02A,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm02B,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm02C,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm03A,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm03B,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm03C,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm04A,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm04B,Hub
+SF_BearPits_Conspiracy,Got_DLC_Charm04C,Hub
+SF_BearPits_Conspiracy,Got_DLC_CoinPouch1,Hub
+SF_BearPits_Conspiracy,Got_DLC_CoinPouch2,Hub
+SF_BearPits_Conspiracy,Got_DLC_CoinPouch3,Hub
+SF_BearPits_Conspiracy,Got_DLC_CoinPouch4,Hub
+SF_BearPits_Conspiracy,Got_DLC_Statue1,Hub
+SF_BearPits_Conspiracy,Got_DLC_Statue2,Hub
+SF_BearPits_Conspiracy,Got_DLC_Statue3,Hub
+SF_BearPits_Conspiracy,Got_DLC_Statue4,Hub
+SF_BearPits_Conspiracy,HUB_ALL_SpeakerDestroyed,Hub/M7/Hub7
+SF_BearPits_Conspiracy,Hub_ReadyForBrandy,Hub/Hub4
+SF_BearPits_Conspiracy,Hub_ReadyForMana,Hub1
+SF_BearPits_Conspiracy,Hub_ReadyForRune,M7/Hub7/persistent
+SF_BearPits_Conspiracy,IsVisit01,Hub1
+SF_BearPits_Conspiracy,IsVisit01_Sleep,Hub1
+SF_BearPits_Conspiracy,IsVisit02,Hub2
+SF_BearPits_Conspiracy,IsVisit02_Sleep,Hub2
+SF_BearPits_Conspiracy,IsVisit03,Hub3
+SF_BearPits_Conspiracy,IsVisit04,Hub4
+SF_BearPits_Conspiracy,IsVisit04_Sleep,Hub4
+SF_BearPits_Conspiracy,IsVisit05,Hub5
+SF_BearPits_Conspiracy,IsVisit06,Hub6
+SF_BearPits_Conspiracy,IsVisit07,M7/Hub7
+SF_BearPits_Conspiracy,LordShawNotesGiven,
+SF_BearPits_Conspiracy,M07_CorvoMerciful,
+SF_BearPits_Conspiracy,M07_GotPylonBlueprint,
+SF_BearPits_Conspiracy,Pub01a_Audiograph_Pendleton_On,Hub1
+SF_BearPits_Conspiracy,Pub01a_Audiograph_Piero_On,Hub1
+SF_BearPits_Conspiracy,Pub01a_BatteryPickedUp,
+SF_BearPits_Conspiracy,Pub01a_BatteryPutDown,Hub1
+SF_BearPits_Conspiracy,Pub01a_CeceliaLydiaFight,
+SF_BearPits_Conspiracy,Pub01a_ConspiracySeesCorvo,
+SF_BearPits_Conspiracy,Pub01a_GotShopTutorial,Hub1
+SF_BearPits_Conspiracy,Pub01a_HaveMask,
+SF_BearPits_Conspiracy,Pub01a_LutherDuped,
+SF_BearPits_Conspiracy,Pub01a_MagnusBetrayed,M6
+SF_BearPits_Conspiracy,Pub01a_MagnusDead,M6
+SF_BearPits_Conspiracy,Pub01a_MagnusFreed,M6
+SF_BearPits_Conspiracy,Pub01a_MagnusSurvived,M6
+SF_BearPits_Conspiracy,Pub01a_MetPieroAlready,
+SF_BearPits_Conspiracy,Pub01a_MuteGreetingHavelock,Hub1
+SF_BearPits_Conspiracy,Pub01a_MuteGreetingPendleton,Hub1
+SF_BearPits_Conspiracy,Pub01a_MuteGreetingRussel,
+SF_BearPits_Conspiracy,Pub01a_NormanIntroduction,Hub1
+SF_BearPits_Conspiracy,Pub01a_NormanShowsRoom,Hub1
+SF_BearPits_Conspiracy,Pub01a_NormanUnderStairs,Hub1
+SF_BearPits_Conspiracy,Pub01a_PieroBatteryReplaced,Hub1
+SF_BearPits_Conspiracy,Pub01a_PieroGreetingTalking,Hub1
+SF_BearPits_Conspiracy,Pub01a_PieroNeedsBattery,Hub1
+SF_BearPits_Conspiracy,Pub01a_PieroSealedIn,
+SF_BearPits_Conspiracy,Pub01a_PieroWaiting,Hub1
+SF_BearPits_Conspiracy,Pub01a_Piero_CorvoHasBattery,Hub1
+SF_BearPits_Conspiracy,Pub01a_Piero_Downstairs,Hub1
+SF_BearPits_Conspiracy,Pub01a_SamuelArrival01,
+SF_BearPits_Conspiracy,Pub01a_SamuelWaitsToTalk,Hub1
+SF_BearPits_Conspiracy,Pub01a_ShutUpHavelock,
+SF_BearPits_Conspiracy,Pub01a_WaitingOnNorman,Hub1
+SF_BearPits_Conspiracy,Pub01a_WallaceRoomDone,Hub1
+SF_BearPits_Conspiracy,Pub01a_WallaceWalkingToRoom,Hub1
+SF_BearPits_Conspiracy,Pub01a_WallyCiciWaiting,Hub1
+SF_BearPits_Conspiracy,Pub01a_WindowStartle,Hub1
+SF_BearPits_Conspiracy,Pub01b_CallistaAsksFavor,Hub1/Hub2/persistent
+SF_BearPits_Conspiracy,Pub01b_Callista_Curnow_Task,Hub1/persistent
+SF_BearPits_Conspiracy,Pub01b_GaveTrinketToPiero,
+SF_BearPits_Conspiracy,Pub01b_HaveSamuelsTrinket,
+SF_BearPits_Conspiracy,Pub01b_HavelockTalking,Hub1
+SF_BearPits_Conspiracy,Pub01b_OutsiderComplete,
+SF_BearPits_Conspiracy,Pub01b_OutsiderSaysGetRune,
+SF_BearPits_Conspiracy,Pub01b_PieroGaveCrossbow,
+SF_BearPits_Conspiracy,Pub01b_PieroGaveSword,
+SF_BearPits_Conspiracy,Pub01b_ShootingContestDeclined,
+SF_BearPits_Conspiracy,Pub01b_ShootingContestLost,
+SF_BearPits_Conspiracy,Pub01b_ShootingContestTied,
+SF_BearPits_Conspiracy,Pub01b_ShootingContestWon,
+SF_BearPits_Conspiracy,Pub01b_WeaponsOnTable,
+SF_BearPits_Conspiracy,Pub02_GotShopTutorial,Hub1
+SF_BearPits_Conspiracy,Pub02_ParlimentNoteRead,Hub2
+SF_BearPits_Conspiracy,Pub02a_Curnow_Dead,
+SF_BearPits_Conspiracy,Pub02a_EmilyFound,
+SF_BearPits_Conspiracy,Pub02a_FemaleWeeperSleeps,
+SF_BearPits_Conspiracy,Pub02a_MaleWeeperSleeps,
+SF_BearPits_Conspiracy,Pub02a_PieroGaveHeart,
+SF_BearPits_Conspiracy,Pub02b_AlreadyInSewer,Hub2
+SF_BearPits_Conspiracy,Pub02b_CallistaReadyForHavelock,Hub2
+SF_BearPits_Conspiracy,Pub02b_CeceliaBackgroundKnown,
+SF_BearPits_Conspiracy,Pub02b_Done,Hub2
+SF_BearPits_Conspiracy,Pub02b_HavelockDoorOpen,Hub
+SF_BearPits_Conspiracy,Pub02b_HavelockReadyForCallista,Hub2
+SF_BearPits_Conspiracy,Pub02b_HavelockTalking,Hub2
+SF_BearPits_Conspiracy,Pub02b_KilledWeepersEarly,Hub2
+SF_BearPits_Conspiracy,Pub02b_MartinReady,Hub2
+SF_BearPits_Conspiracy,Pub04_GoldPickedUp,Hub4
+SF_BearPits_Conspiracy,Pub04b_CalistaDeadInBath,Hub4
+SF_BearPits_Conspiracy,Pub04b_EmilyAtBar,Hub5
+SF_BearPits_Conspiracy,Pub04b_KeepPieroPeepingSecret,Hub4
+SF_BearPits_Conspiracy,Pub04b_MartinMessagePlayed,Hub4
+SF_BearPits_Conspiracy,Pub04b_ToldOnPieroPeeping,Hub4
+SF_BearPits_Conspiracy,Pub05_TalkedToCallista,Hub5
+SF_BearPits_Conspiracy,Pub05a_HavePendletonNote,Hub4
+SF_BearPits_Conspiracy,Pub05a_Note_SokolovLied,
+SF_BearPits_Conspiracy,Pub05a_Note_SokolovTruth,
+SF_BearPits_Conspiracy,Pub05a_PendletonGivesUpOnNote,
+SF_BearPits_Conspiracy,Pub05a_PendletonNoteKept,
+SF_BearPits_Conspiracy,Pub05b_FoundCallistaWithSokolov,
+SF_BearPits_Conspiracy,Pub05b_SawPlottingServants,
+SF_BearPits_Conspiracy,Pub07_PylonFired,
+SF_BearPits_Conspiracy,Pub6_CallistaToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_CeceliaToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_HavelockToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_LydiaToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_MartinToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_PendletonToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_PieroToastOver,Hub6
+SF_BearPits_Conspiracy,Pub6_WallaceToastOver,Hub6
+SF_BearPits_Conspiracy,Pub_01_FoundOutsiderRune,Hub
+SF_BearPits_Conspiracy,Pub_CorvoInTheWater,Hub1/Hub2/Hub3/Hub4/Hub5
+SF_BearPits_Conspiracy,Pub_CraftsmanShopOpen,Hub/Hub1
+SF_BearPits_Conspiracy,Pub_GotCarmineWatch,Hub
+SF_BearPits_Conspiracy,Pub_Krust01_Dead,Hub5
+SF_BearPits_Conspiracy,Pub_Krust02_Dead,Hub2/Hub5
+SF_BearPits_Conspiracy,Pub_PieroNoteCrafting_Got,
+SF_BearPits_Conspiracy,Pub_PieroNoteDoor_Got,
+SF_BearPits_Conspiracy,Pub_SewerRune1_Got,Hub
+SF_BearPits_Conspiracy,Pub_SewerRune2_Got,Hub
+SF_BearPits_Conspiracy,Pub_Weeper1_Down,Hub2
+SF_BearPits_Conspiracy,Pub_Weeper2_Down,Hub2
+SF_BearPits_Conspiracy,Pub_WeeperMercy,Hub2
+SF_BearPits_Conspiracy,SentToFindEmily,Hub5
+SF_BearPits_Conspiracy,Spawned_DLC_Book1,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Book2,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Book3,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Book4,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm01A,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm01B,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm01C,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm02A,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm02B,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm02C,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm03A,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm03B,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm03C,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm04A,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm04B,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Charm04C,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_CoinPouch1,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_CoinPouch2,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_CoinPouch3,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_CoinPouch4,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Statue1,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Statue2,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Statue3,Hub
+SF_BearPits_Conspiracy,Spawned_DLC_Statue4,Hub
+SF_BearPits_Conspiracy,pub04b_playerhasbrandy,Hub/Hub4
+SF_Bridge,Bridge_CagePrisonersWaitForThanks,M3
+SF_Bridge,Bridge_HighChaos,persistent
+SF_Bridge,Bridge_PearlThiefFollowed,M3
+SF_Bridge,Bridge_PlayerHasPratchettKey,
+SF_Bridge,Bridge_PlayerInPart2,M3
+SF_Bridge,Bridge_PlayerInSokHouse,M3
+SF_Bridge,Bridge_PratchettSafeRobbed,M3
+SF_Bridge,Bridge_PrisonersGaveCode,M3
+SF_Bridge,Bridge_PrisonnerDead,M3
+SF_Bridge,Bridge_SamuelConvKismetAct,M3
+SF_Bridge,Bridge_SamuelUsed,M3
+SF_Bridge,Bridge_SamuelWaitingForPlayer,M3
+SF_Bridge,Bridge_ThugReadyForAmbush,
+SF_Bridge,Bridge_ThugUsed,M3
+SF_Bridge,Bridge_ThugWaitingAtDocks,
+SF_Bridge,Bridge_ThugWaitingNearGrid,M3
+SF_Bridge,Bridge_ThugWaitingNearRiverKrust,M3
+SF_Bridge,Bridge_ThugsWhisperFinished,
+SF_Bridge,Bridge_TrappedCivSaved,M3
+SF_Bridge,Bridge_WarehouseOwnerDead,
+SF_Bridge,CurfewStarted,
+SF_Bridge,PlayerCarryingSokolov,M3
+SF_Bridge,Sokolov_AllTestSubjectsSaved,M3
+SF_Bridge,Sokolov_InBoat,
+SF_Bridge,Sokolov_NearAudiograph,M3
+SF_Bridge,Sokolov_NearPrisoner,M3
+SF_Bridge,Sokolov_Spawned,
+SF_Bridge,Sokolov_TestSubject_Saved,
+SF_Bridge,WarehouseOwnerInHouse,
+SF_Brothel,AlarmTriggered,M2
+SF_Brothel,Banker_Door_Close,M2
+SF_Brothel,Brothel_Chaos,persistent
+SF_Brothel,Brothel_HighChaos,M2
+SF_Brothel,Bunting_is_dead,M2
+SF_Brothel,Bunting_is_incapacitated,M2
+SF_Brothel,Convo_Landscape_Ready,M2
+SF_Brothel,Curtis_Is_Dead,M2
+SF_Brothel,Curtis_in_Panic,
+SF_Brothel,Curtis_is_in_Room_upstairs,M2
+SF_Brothel,Curtis_is_in_SmokingRoom,M2
+SF_Brothel,CustisBodyguard_Busted,M2
+SF_Brothel,CustisHint_Learned,
+SF_Brothel,Custis_is_Possessed,M2
+SF_Brothel,Customer_Leave,M2
+SF_Brothel,EmilyRescueSuccess,M2
+SF_Brothel,Hint_Bunting,M2
+SF_Brothel,Hint_Emily,M2
+SF_Brothel,Hint_PendletonBrother,M2
+SF_Brothel,Madame_is_dead,M2
+SF_Brothel,MorganBodyguard_Busted,M2
+SF_Brothel,MorganHint_Learned,M2
+SF_Brothel,Morgan_Is_Dead,M2
+SF_Brothel,Morgan_is_Possessed,M2
+SF_Brothel,Morgan_is_in_Hammam,M2
+SF_Brothel,Morgan_is_in_Room_firstfloor,M2
+SF_Brothel,ObjectivesTracker_On_Custis,M2
+SF_Brothel,ObjectivesTracker_On_Morgan,M2
+SF_Brothel,One_BodyGuard_SteamRoom_is_OFF,M2
+SF_Brothel,PlayerHaveMasterKey,M2
+SF_Brothel,PlayerHave_ArtDealer_SafeCombination,M2
+SF_Brothel,PlayerJumpIntoTheRiver,
+SF_Brothel,Player_Ask_Nothing_ArtDealer,M2
+SF_Brothel,Player_Read_GuestLedger,M2
+SF_Brothel,Player_bloodbath,M2
+SF_Brothel,SteamAttack_Triggered,M2
+SF_Brothel,SteamRoom_Door_Open,M2
+SF_Brothel,Steam_Attack_Started,M2
+SF_Brothel,Streets2_EmilyGoOut_Complet,M2
+SF_Brothel,Streets2_EmilyTalkToGo_Started,M2
+SF_Brothel,Trigger_Electricity_Fast,M2
+SF_Brothel,VIP_Unlock,M2
+SF_FloodedDistrict,Alfa Smoking,M6
+SF_FloodedDistrict,All Sick Alive,M6
+SF_FloodedDistrict,All Sick Dead,M6
+SF_FloodedDistrict,Allow Battle Lines,M6
+SF_FloodedDistrict,Arc Pylon Off,M6
+SF_FloodedDistrict,Blake Dead,M6
+SF_FloodedDistrict,Blake Speech,M6
+SF_FloodedDistrict,Chaos Waves Banish,M6
+SF_FloodedDistrict,Chapter 9,
+SF_FloodedDistrict,Chauser Moved to Court,M6
+SF_FloodedDistrict,Crooks Know You're Close,M6
+SF_FloodedDistrict,Daud Ambushed and Killed,
+SF_FloodedDistrict,Daud Fight Begun,M6
+SF_FloodedDistrict,Daud Fought and Beaten,M6
+SF_FloodedDistrict,Daud Noticed Player,M6
+SF_FloodedDistrict,Daud Possessed,M6
+SF_FloodedDistrict,Daud Ready to Surrender,M6
+SF_FloodedDistrict,Daud Time is Bent,M6
+SF_FloodedDistrict,Daud is Dead,M6
+SF_FloodedDistrict,Daud is Spared,
+SF_FloodedDistrict,Daud is Speaking,M6
+SF_FloodedDistrict,Daud's Key Gotten,
+SF_FloodedDistrict,Daud's Pocket Picked,M6
+SF_FloodedDistrict,Flooded_HelpedPlagueSurvivorsEscape,M6
+SF_FloodedDistrict,Flooded_PlayerRecoveredGear,M6
+SF_FloodedDistrict,Flooded_WeeperCampbellDead,M6
+SF_FloodedDistrict,Has Executioner Painting,M6
+SF_FloodedDistrict,Has Rail Station Key,M6
+SF_FloodedDistrict,Has Weeper Painting,M6
+SF_FloodedDistrict,High Chaos in Flooded,M6
+SF_FloodedDistrict,Keith Moved to Alley,
+SF_FloodedDistrict,Magnus Present,
+SF_FloodedDistrict,Most of the Weepers are Dead,
+SF_FloodedDistrict,Opening Sequence Playing,
+SF_FloodedDistrict,Player Escaped from Vat Building,M6
+SF_FloodedDistrict,Player In the Vat,M6
+SF_FloodedDistrict,Player Missing Arm,
+SF_FloodedDistrict,Player Time is Bent,M6
+SF_FloodedDistrict,Pylon Hacked,M6
+SF_FloodedDistrict,Read Overseer Note,
+SF_FloodedDistrict,Recording to Emily Aquired,
+SF_FloodedDistrict,Recording to Emily Finished,
+SF_FloodedDistrict,Refinery Active,M6
+SF_FloodedDistrict,Sentries Alerted in Streets,M6
+SF_FloodedDistrict,Sentries Alterted in Base,M6
+SF_FloodedDistrict,Sentries Dispatched in Base,M6
+SF_FloodedDistrict,Sentries Dispatched in Refinery,M6
+SF_FloodedDistrict,Sentries Dispatched in Streets,M6
+SF_FloodedDistrict,Spawn Street Assassins,M6
+SF_FloodedDistrict,Time Bent,M6
+SF_FloodedDistrict,Turn off Cough,M6
+SF_Global,SF_GlobalInOutsiderDream,persistent
+SF_Global,SF_Global_ArmorIncreaseBPFound,M1/M6
+SF_Global,SF_Global_ExpBulletsBPFound,M5/M6
+SF_Global,SF_Global_HealthPotionBPFound,M1
+SF_Global,SF_Global_InBoyleEstate,persistent
+SF_Global,SF_Global_InBridge,persistent
+SF_Global,SF_Global_InBrothel,persistent
+SF_Global,SF_Global_InDistillery,persistent
+SF_Global,SF_Global_InFloodedDistrict,persistent
+SF_Global,SF_Global_InHubEnemy,persistent
+SF_Global,SF_Global_InHubFriendly,persistent
+SF_Global,SF_Global_InLighthouse,persistent
+SF_Global,SF_Global_InOverseerOffice,M1/persistent
+SF_Global,SF_Global_InOverseerReturn,persistent
+SF_Global,SF_Global_InTowerEmpress,persistent
+SF_Global,SF_Global_InTowerReturn,persistent
+SF_Global,SF_Global_IncindieryBoltBPFound,M2/M6
+SF_Global,SF_Global_PlyrKilledAdmHavelock,M8
+SF_Global,SF_Global_PlyrKilledAnnouncer,Hub6/M5/M7/Hub7
+SF_Global,SF_Global_PlyrKilledBoyle,M4
+SF_Global,SF_Global_PlyrKilledCallista,M7/Hub7
+SF_Global,SF_Global_PlyrKilledCampbell,M1/M2
+SF_Global,SF_Global_PlyrKilledDaud,M6
+SF_Global,SF_Global_PlyrKilledJonothanRussel,
+SF_Global,SF_Global_PlyrKilledLordPendleton,M8
+SF_Global,SF_Global_PlyrKilledMartin,M8
+SF_Global,SF_Global_PlyrKilledPendletons,M2
+SF_Global,SF_Global_PlyrKilledPiero,M7/Hub7
+SF_Global,SF_Global_PlyrKilledRegent,M5
+SF_Global,SF_Global_PlyrKilledSokolov,M7/Hub7
+SF_Global,SF_Global_PlyrMercyAdmHavelock,M8
+SF_Global,SF_Global_PlyrMercyBoyle,M4
+SF_Global,SF_Global_PlyrMercyCampbell,M1/M2
+SF_Global,SF_Global_PlyrMercyDaud,M6
+SF_Global,SF_Global_PlyrMercyJonothanRussel,
+SF_Global,SF_Global_PlyrMercyLordPendleton,M8
+SF_Global,SF_Global_PlyrMercyMartin,M8
+SF_Global,SF_Global_PlyrMercyPendletons,M1/M2/M2
+SF_Global,SF_Global_PlyrMercyRegent,M5
+SF_Global,SF_Global_RealGameStarted,persistent
+SF_Global,SF_Global_SilentRunningBPFound,M3/M6
+SF_Global,SF_Global_SkiptoMissionUsed,persistent
+SF_Global,SF_Global_SpyglassZoomBPFound,M1
+SF_Global,SF_Global_StickyGrenadeBPFound,M4/M6
+SF_GriffShop,Streets1_BulletsSoldOut,M2
+SF_GriffShop,Streets1_Darts_SoldOut,M2
+SF_GriffShop,Streets1_ElixirFormula_Sold,M2
+SF_GriffShop,Streets1_RewireToolSoldOut,
+SF_GriffShop,Streets1_Rune_Sold,M1/M2
+SF_GriffShop,Streets1_SleepDarts_SoldOut,M2
+SF_GriffShop,Streets1_SpyGlassBluePrint_Sold,M2
+SF_LadyBoyle,ArtDealer_Dead,
+SF_LadyBoyle,BLoyle_JackWhiteDone,M4
+SF_LadyBoyle,BackstairGuyPatroling,M4
+SF_LadyBoyle,BoyleLocationDiscoveryAlreadyRevealed,M4
+SF_LadyBoyle,BoyleMercyPathComplete,M4
+SF_LadyBoyle,BoyleNoteBlewAway,M4
+SF_LadyBoyle,Boyle_Alarm_Rung,M4
+SF_LadyBoyle,Boyle_Boyfriend_Upstairs,
+SF_LadyBoyle,Boyle_BrisbyInPosition,M4
+SF_LadyBoyle,Boyle_BrisbyTalked,M4
+SF_LadyBoyle,Boyle_Brisby_Leaves,M4
+SF_LadyBoyle,Boyle_EsmaIntro_Done,M4
+SF_LadyBoyle,Boyle_Esma_Bedroom,M4
+SF_LadyBoyle,Boyle_Esma_Distillery,M4
+SF_LadyBoyle,Boyle_HasDrink,M4
+SF_LadyBoyle,Boyle_Has_Invitation,M1/M2/M4
+SF_LadyBoyle,Boyle_LydiaGoingto_Garden,M4
+SF_LadyBoyle,Boyle_LydiaIntro_Done,M4
+SF_LadyBoyle,Boyle_PlayerFoundShaw,M4
+SF_LadyBoyle,Boyle_PlayerKnowsGuiltyGirl,M4
+SF_LadyBoyle,Boyle_Player_Knows_All3_Girls,M4
+SF_LadyBoyle,Boyle_RamseyTellsOnPlayer,M4
+SF_LadyBoyle,Boyle_RequestDrinkOk,M4
+SF_LadyBoyle,Boyle_Return_To_Boat,M4
+SF_LadyBoyle,Boyle_ShawAlreadyStarted,M4
+SF_LadyBoyle,Boyle_SuspectEsma,M4
+SF_LadyBoyle,Boyle_SuspectLydia,M4
+SF_LadyBoyle,Boyle_SuspectWaverly,M4
+SF_LadyBoyle,Boyle_TalkedwithOutsider,M1/M3/M4/M5/M8
+SF_LadyBoyle,Boyle_WaverlyIntro_Done,M4
+SF_LadyBoyle,Boyle_Waverly_Red,M4
+SF_LadyBoyle,Boyle_Waverly_White,M4
+SF_LadyBoyle,Boyle_WhiteOperLost,M4
+SF_LadyBoyle,Boyle_against_rules,
+SF_LadyBoyle,Boyle_askaround,
+SF_LadyBoyle,Boyle_at_Garden,M4
+SF_LadyBoyle,Boyle_evening,M4
+SF_LadyBoyle,Boyle_goodluck,
+SF_LadyBoyle,Boyle_grouch,M4
+SF_LadyBoyle,Boyle_noidea,M4
+SF_LadyBoyle,Boyle_ta_ta,
+SF_LadyBoyle,Boyle_welcomewelcome,M4
+SF_LadyBoyle,Boyle_wickedmask,M4
+SF_LadyBoyle,DeliveredNoteToShaw,M4
+SF_LadyBoyle,Esma_In_Bathroom,M4
+SF_LadyBoyle,GaveInvitationtoGuard,M4
+SF_LadyBoyle,GaveLordShawNoteThenRan,M4
+SF_LadyBoyle,GuiltyGirlisDead,M4
+SF_LadyBoyle,KilledAllThreeBoyleWomen,M4
+SF_LadyBoyle,KilledatleastTwoBoyles,M4
+SF_LadyBoyle,Lydia_In_Bathroom,M4
+SF_LadyBoyle,PistolFailObj,Hub5/M4
+SF_LadyBoyle,PistolWinHonor,Hub5/M4
+SF_LadyBoyle,PistolWinMess,Hub5/M4
+SF_LadyBoyle,PlayerKnowsEsma,M4
+SF_LadyBoyle,PlayerKnowsLydia,M4
+SF_LadyBoyle,PlayerKnowsWaverly,M4
+SF_LadyBoyle,Player_Get_ArtDealers_Invitation,M1/M2/M4
+SF_LadyBoyle,Player_In_Bathroom,M4
+SF_LadyBoyle,Player_Is_Front_LordShaw,M4
+SF_LadyBoyle,Waverly_In_Bathroom,M4
+SF_LadyBoyle,WhiteOKtoPatrol,M4
+SF_LadyBoyle,WhiteQuestforDrink,M4
+SF_LadyBoyle,WhiteToldAllColors,M4
+SF_LadyBoyle,boyle_disable_Convos,M4
+SF_LadyBoyle,boyle_open_sewers,
+SF_LadyBoyle,boyle_pistol_win,M4
+SF_LadyBoyle,boyle_player_entered_at_coach_house,M4
+SF_LadyBoyle,boyle_signed_guest_book,M4
+SF_LadyBoyle,boyle_stole_gate_key,M4
+SF_LadyBoyle,boylereturnedtosamueltrue,M4
+SF_LadyBoyle,clicked_esma,M4
+SF_LadyBoyle,clicked_lydia,M4
+SF_LadyBoyle,clicked_waverly,M4
+SF_LadyBoyle,curbside_done,M4
+SF_LadyBoyle,esma_doors_broken,M4
+SF_LadyBoyle,esma_reached_bedroom,M4
+SF_LadyBoyle,exitboylerequesttrue,M4
+SF_LadyBoyle,note_did_take_flight,M4
+SF_LadyBoyle,player_took_the_pistol,M4
+SF_LadyBoyle,testing_brisby,M4
+SF_Lighthouse,HadGenericConvoInTheLast20s,M8
+SF_Lighthouse,PlayerIsLowDarkness,M8/persistent
+SF_Lighthouse,are4SecurityDevicesDisabled,M8
+SF_Lighthouse,isEmilyDead,M8
+SF_Lighthouse,isHarborWoLDisabled,M8
+SF_Lighthouse,isHavelockDead,
+SF_Lighthouse,isImportantDialogPlaying,M8
+SF_Lighthouse,isMartinDead,M8
+SF_Lighthouse,isPendletonDead,M8
+SF_Lighthouse,isSamuelDead,M8
+SF_Loyalists,All Guards Dead,M7/Hub7
+SF_Loyalists,At Tower North Door,
+SF_Loyalists,Blueprints At Large,M7/Hub7
+SF_Loyalists,Blueprints In Hand,M7/Hub7
+SF_Loyalists,Cecelia Dead,M7/Hub7
+SF_Loyalists,Cecelia Post Possess,M7/Hub7
+SF_Loyalists,Elite Convo Triggered,M7/Hub7
+SF_Loyalists,FoundEmilyDrawingNote,M7/Hub7
+SF_Loyalists,Got Unknown Blueprint,M7/Hub7
+SF_Loyalists,Has Destination,M7/Hub7
+SF_Loyalists,High Chaos in Loyalists,M6/M7/Hub7
+SF_Loyalists,Inside Apartment,M7/Hub7
+SF_Loyalists,Killed Manually,M7/Hub7
+SF_Loyalists,Knows Callista is in Tower,M7/Hub7
+SF_Loyalists,Piero Resume Enabled,M7/Hub7
+SF_Loyalists,Piero and Sokolov Saved,M7/Hub7
+SF_Loyalists,Player Chose Death,
+SF_Loyalists,Player Chose Sleep,M7/Hub7
+SF_Loyalists,Pylon Fired,M7/Hub7
+SF_Loyalists,ReadHavlockesJournal,M8
+SF_Loyalists,Resume Regard Loop,M7/Hub7
+SF_Loyalists,Sammy Ready,M7/Hub7
+SF_Loyalists,Sammy is waiting.,
+SF_Loyalists,Send More Men,M7/Hub7
+SF_Loyalists,Sok Piero Cower End,
+SF_Loyalists,Speaker 1 Playing,M7/Hub7
+SF_Loyalists,Special Convo,
+SF_Loyalists,Stop New Sammy Objectives,M7/Hub7
+SF_Loyalists,Told Sammy Let's Go,M7/Hub7
+SF_Loyalists,Told Sammy to Wait,M7/Hub7
+SF_Loyalists,Waiting on Tank,M7/Hub7
+SF_Overseer,HasPieroBeenCaughtAtDoor,Hub4
+SF_Overseer,OvrsOffice_EveryonePoisoned,M1
+SF_Overseer,OvrsrOffice_BrokePoisonGlasses,M1
+SF_Overseer,OvrsrOffice_FuriousHound_Dead,
+SF_Overseer,OvrsrOffice_GuardCaptain_Dead,M1
+SF_Overseer,OvrsrOffice_Guards&OverseersAtWar,M1
+SF_Overseer,OvrsrOffice_HoundsSummoned,
+SF_Overseer,OvrsrOffice_KeySearcherFoundKey,
+SF_Overseer,OvrsrOffice_LockdownReady,M1
+SF_Overseer,OvrsrOffice_MeetingAttendeesArrived,M1
+SF_Overseer,OvrsrOffice_MeetingAttendeesSpawned,M1
+SF_Overseer,OvrsrOffice_MeetingBellsHaveRung,
+SF_Overseer,OvrsrOffice_MeetingDone,M1
+SF_Overseer,OvrsrOffice_OfficeLockedDown,
+SF_Overseer,OvrsrOffice_OverseerCambellIsInVault,M1
+SF_Overseer,OvrsrOffice_OverseerCambell_Dead,M1
+SF_Overseer,OvrsrOffice_OvrsrCampbellPoisoned,M1
+SF_Overseer,OvrsrOffice_PlayerGaveMartingBMJournals,
+SF_Overseer,OvrsrOffice_PlayerHasHolgersEye,M1
+SF_Overseer,OvrsrOffice_PlayerHasPilloryKey,M1
+SF_Overseer,OvrsrOffice_PlayerOpenedHoundCages,
+SF_Overseer,OvrsrOffice_ServantInstructionsInterrupted,
+SF_Overseer,OvrsrOffice_TalkedToPeasant,
+SF_Overseer,OvrsrOffice_VoraciousHoundReleased,
+SF_Overseer,OvrsrOffice_VoraciousHound_Dead,
+SF_Overseer,Ovrsr_BackDoorUnlocked,M1
+SF_Overseer,Ovrsr_BackStabAdvance,M1
+SF_Overseer,Ovrsr_BoatmanReady,M1
+SF_Overseer,Ovrsr_CarrierDead,M1
+SF_Overseer,Ovrsr_CurnowAsleep,M1
+SF_Overseer,Ovrsr_CurnowEscaped,Hub2/M1/persistent
+SF_Overseer,Ovrsr_CurnowHomeFree,M1
+SF_Overseer,Ovrsr_CurnowPoisoned,M1
+SF_Overseer,Ovrsr_ElsaAndBertSurvived,M1
+SF_Overseer,Ovrsr_IsHighChaos,M1
+SF_Overseer,Ovrsr_KillCampbellOnTransition,M1
+SF_Overseer,Ovrsr_KillCurnowOnTransition,M1
+SF_Overseer,Ovrsr_LockdownInEffect,M1
+SF_Overseer,Ovrsr_LockdownPlaying,M1
+SF_Overseer,Ovrsr_MartinDead,M1
+SF_Overseer,Ovrsr_MartinFinishedTalking,M1
+SF_Overseer,Ovrsr_MartinIsTalking,
+SF_Overseer,Ovrsr_MartinUnguarded,M1
+SF_Overseer,Ovrsr_PlayerHasBackDoorKey,
+SF_Overseer,Ovrsr_PlayerInMeetingRoom,M1
+SF_Overseer,Ovrsr_PlayerSavedCurnow,M1
+SF_Overseer,Ovrsr_ScribeInterrupted,M1
+SF_Overseer,Ovrsr_StocksAreHazardous,
+SF_Prison,Player_HasTutorial_Lean,?
+SF_Prison,Player_HasTutorial_Stealth,?
+SF_Prison,Player_PickedUpAGun,M0
+SF_Prison,Player_PickedUpASword,M0
+SF_Prison,PrisonSwr_FoundHermit,M0
+SF_Prison,PrisonSwr_FoundSunkenTreasure,M0
+SF_Prison,PrisonSwr_LootedJellySafe,M0
+SF_Prison,Prison_BombExploded,M0
+SF_Prison,Prison_CellDoorOpen,
+SF_Prison,Prison_ChaoticCorvo,M0
+SF_Prison,Prison_CorvoBackInCell,
+SF_Prison,Prison_Executioner_Dead,
+SF_Prison,Prison_GotExplosive,M0
+SF_Prison,Prison_GotSword,
+SF_Prison,Prison_PlantedExplosive,M0
+SF_Pub_Conspiracy,Hub4_Emily_MadeHighChaosDrawings,Hub4
+SF_Pub_Conspiracy,PlayerHasNoteOnDoorHubMorning,Hub5
+SF_Pub_Conspiracy,PlayerHasRuneOrNoteInRoom,Hub5
+SF_Pub_Conspiracy,PubDocks_PlayerArrivingFromPrison,persistent
+SF_Pub_Conspiracy,PubDocks_PlayerReturningFromBoyle,
+SF_Pub_Conspiracy,PubDocks_PlayerReturningFromBridge,
+SF_Pub_Conspiracy,PubDocks_PlayerReturningFromBrothel,
+SF_Pub_Conspiracy,PubDocks_PlayerReturningFromOverseer,
+SF_Pub_Conspiracy,PubDocks_PlayerReturningFromTower,
+SF_Pub_Conspiracy,StreetSpeaker_IsBroken,Hub
+SF_Streets,ArtDealer_Player_MainEntrance_Key,M1/M2
+SF_Streets,ArtDealer_Player_Service_Key,M2
+SF_Streets,ChangeLevel_To_Distillery2,M2/persistent
+SF_Streets,ChangeLevel_To_Streets2,M2/persistent
+SF_Streets,Debug_soiree_artdealer,M2
+SF_Streets,Distillery_AllWeepersDie,
+SF_Streets,Distillery_AudioGraph_is_Office,M2
+SF_Streets,Distillery_PlayerOwnedYourLevel,
+SF_Streets,Distillery_PlayerSayNoToMercy,M2
+SF_Streets,Distillery_ThugsCombat_Player,M2
+SF_Streets,Distillery_WeepersSpawned,M2
+SF_Streets,Galvani_GuardReachedUpstairs,M1/M2
+SF_Streets,Griff_Is_Available,M1
+SF_Streets,Griff_Is_Dead,M1
+SF_Streets,Griff_Is_Free,M1/persistent
+SF_Streets,Griff_Was_Possessed,M1
+SF_Streets,Steets2_Got_the_AudioGraph_For_SlackJaw,M1/M2/M2
+SF_Streets,Street3_GrannyOfferedKey,
+SF_Streets,Street3_PlayerTrulyKilledGranny,M6
+SF_Streets,Street3_PlryDestroyedGrannysCameo,M6
+SF_Streets,Street3_PlryHasGrannysCameo,M6
+SF_Streets,Street3_PlryReadDestroyCameoBook,M6
+SF_Streets,Street3_SwrStartedWithSlackjawDead,M6
+SF_Streets,Streets1_AlleyLookoutThugFaughtPlayer,M1
+SF_Streets,Streets1_AlleyThugNewGuyKilled,M1
+SF_Streets,Streets1_BlinkReminderPlayed,M1/M1/M2
+SF_Streets,Streets1_ClaveringGuardsPwned,M1
+SF_Streets,Streets1_DockGuardAngry,M1
+SF_Streets,Streets1_GrannyConvLookAt,M1
+SF_Streets,Streets1_GrannyFedRats,M1
+SF_Streets,Streets1_GrannyIsHome,
+SF_Streets,Streets1_GrannyReadyToRewardPlayer,
+SF_Streets,Streets1_GrannyWasPossessed,M1
+SF_Streets,Streets1_GrannysToldPlyrLeave,M1
+SF_Streets,Streets1_GriffGuardsEliminated,M1
+SF_Streets,Streets1_MeanThugsDefeated,M1
+SF_Streets,Streets1_PlayerHaveDeadFamily_Book,M1
+SF_Streets,Streets1_PlayerHelpedGranny,M1
+SF_Streets,Streets1_PlayerInfectedElixir,M1/M1/M2/M2
+SF_Streets,Streets1_PlayerKilledTooManyThugs,M1/M1/M2
+SF_Streets,Streets1_PlayerMetGranny,M1/persistent
+SF_Streets,Streets1_PlayerOpenGalvaniSafe,M1/M2
+SF_Streets,Streets1_PlayerOwnedYourLevel,
+SF_Streets,Streets1_PlayerTookGrannysRewardCharm,
+SF_Streets,Streets1_PlayerTookRatViscera,M1/M1/M2
+SF_Streets,Streets1_PlayerUsedGrannyCart,
+SF_Streets,Streets2_ArtDealerCombo138,M2
+SF_Streets,Streets2_ArtDealerCombo696,M2
+SF_Streets,Streets2_ArtDealerCombo879,M2
+SF_Streets,Streets2_ArtDealerSafeOpened,M1/M2
+SF_Streets,Streets2_ArtDealer_BackDoorUnlocked,M1/M2/M2
+SF_Streets,Streets2_ArtDealer_FrontDoorUnlocked,M1/M2/M2
+SF_Streets,Streets2_Galvani_BalconyDoorUnlocked,M1/M2/M2
+SF_Streets,Streets2_GriffAssassinsDead,M2
+SF_Streets,Streets2_HighChaos,persistent
+SF_Streets,Streets2_IntoApartCivilian1,
+SF_Streets,Streets2_KilledLotSlackjawThugs,
+SF_Streets,Streets2_MeetSlackTaskTarget,
+SF_Streets,Streets2_PlayerDblCrossedSlackjaw,
+SF_Streets,Streets2_PlayerGiveCombination,M2
+SF_Streets,Streets2_PlayerHavePlagueStrain,M1/M2
+SF_Streets,Streets2_PlayerHaveVipAcces,
+SF_Streets,Streets2_PlayerIsInCombat,M2
+SF_Streets,Streets2_PlayerMetSlackjaw,M2/persistent
+SF_Streets,Streets2_PlayerOwnedYourLevel,
+SF_Streets,Streets2_PlayerSteamedMorgan,M2
+SF_Streets,Streets2_PlayerStoleServantKey,M2
+SF_Streets,Streets2_PlayerTakeSlackjawSafe,M1/M2
+SF_Streets,Streets2_PlayerTryToOpenArtDealerSafe,M1/M2/M2
+SF_Streets,Streets2_ProstituteSaved,M2
+SF_Streets,Streets2_SlackjawDead,M2/M6
+SF_Streets,Streets2_SlackjawInfromantDone,M2
+SF_Streets,Streets2_Streets2Started,M1/M2/M2
+SF_Streets,Streets2_ThugsArtDealerDies,M1/M2
+SF_Streets,Streets2_UnlockCaptainsChairUP,M2
+SF_Streets,Streets3_FightStartedAgainstGranny,M6
+SF_Streets,Streets3_HighChaos,M6
+SF_Streets,Streets3_PlayerRescuedSlackjaw,
+SF_Streets,Streets3_PlryActivatedOutsiderShrine,M6
+SF_Streets,Streets3_PlyrHasGannysKey,M6
+SF_Streets,Streets3_PlyrHasSewerMasterKey,M6
+SF_Streets,Streets3_PlyrHelpedGrannyCookSlackjaw,M6
+SF_Streets,Streets3_PlyrHelpedSlackJawDefeatGranny,M6
+SF_Streets,Streets3_SlackjawIsFree,M6
+SF_Streets,Streets3_Thugs_GoTo_Headquarter,
+SF_Streets,Strt1_PlayerStoleGalvaniLoot,
+SF_Streets,TheArtoftheSteal_True,M1/M2
+SF_TowerEmpress,Campbell_in_convo,
+SF_TowerEmpress,Conv_Campbell_Sokolov_01_Started,
+SF_TowerEmpress,Conv_Campbell_Sokolov_02_Started,
+SF_TowerEmpress,Emily_AcceptUse,?
+SF_TowerEmpress,Emily_IsAroundGazebo,?
+SF_TowerEmpress,Emily_ReadyToExplainRule,
+SF_TowerEmpress,First_Assassins_Dead,?
+SF_TowerEmpress,Guard_on_Balcony,?
+SF_TowerEmpress,LordRegent_Distance_OK,?
+SF_TowerEmpress,LordRegent_Left,?
+SF_TowerEmpress,Move_1_Started,
+SF_TowerEmpress,Move_2_Started,
+SF_TowerEmpress,Player_IsAroundGazebo,?
+SF_TowerEmpress,Player_Is_Front_of_Sokolov,
+SF_TowerEmpress,Player_Pickup_Cider,?
+SF_TowerEmpress,Player_is_close_to_kneel,
+SF_TowerEmpress,Player_is_close_to_use,?
+SF_TowerEmpress,Regent_Salute,?
+SF_TowerEmpress,SF CampbellAndSokolov_Intro_Started,?
+SF_TowerEmpress,Sokolov_in_convo,
+SF_TowerEmpress,TakePlace_ok,
+SF_TowerEmpress,Tower_Empress_CloseEnoughToEmpress,
+SF_TowerEmpress,Tower_Empress_PlayerCrouching,
+SF_TowerEmpress,Tower_Empress_PlayerStayCrouching,
+SF_TowerEmpress,Tower_PlayerCrouching_Late,
+SF_TowerReturn,PickedUpConfessionAudiograph,M5
+SF_TowerReturn,PropaganadaOfficerLeaves,
+SF_TowerReturn,TowerReturn_AlarmActivated,M5
+SF_TowerReturn,TowerReturn_TorturerDead,M5
+SF_TowerReturn,TowerReturn_TorturerKnockedOut,M5
+SF_TowerReturn,Tower_ArrestRegentSpawned,M5
+SF_TowerReturn,Tower_ConfessionPlayed,M5
+SF_TowerReturn,Tower_CorvoRevealed,M5
+SF_TowerReturn,Tower_GeneralToRoof,M5
+SF_TowerReturn,Tower_GeneralTobiasDead,M5
+SF_TowerReturn,Tower_GotRoyalSeal,
+SF_TowerReturn,Tower_HighChaos,M5
+SF_TowerReturn,Tower_LRTryingToEscape,M5
+SF_TowerReturn,Tower_LensConvoAbortDueToRats,M5
+SF_TowerReturn,Tower_OverflowGateOpened,M5
+SF_TowerReturn,Tower_PlayedRegentAudiograph,
+SF_TowerReturn,Tower_PlayerInRegentRoom,
+SF_TowerReturn,Tower_PlyrKilledRegentInBedRoom,M5
+SF_TowerReturn,Tower_RegentDead,M5
+SF_TowerReturn,Tower_RegentDeadAlarmActivated,M5
+SF_TowerReturn,Tower_RegentEscaped,M5
+SF_TowerReturn,Tower_RegentInBedroom,M5
+SF_TowerReturn,Tower_RegentLensConvoInterrupted,M5
+SF_TowerReturn,Tower_RegentMercy,
+SF_TowerReturn,Tower_RegentSeenCorvo,M5
+SF_TowerReturn,Tower_RegentSleeping,M5
+SF_TowerReturn,Tower_RegentSurprisedPlayed,M5
+SF_TowerReturn,Tower_RegentToPlanningRoom,M5
+SF_TowerReturn,Tower_SafeRoomWOLdown,M5
+SF_TowerReturn,Tower_SpawnRegentOnRoof,M5
+SF_TowerReturn,Tower_TortuereGuardConvoCanStart,M5
+SF_TowerReturn,Tower_xscapeTime1,M5
+SF_TowerReturn,Tower_xscapeTime2,M5
+SF_TowerReturn,Tower_xscapeTime3,M5
+SF_TowerReturn,Tower_xscapeTime4,M5
+SF_TowerReturn,Tower_xscapeTime5,M5
+SF_TowerReturn,Tower_xscapeTime6,M5
+SF_TowerReturn,Tower_xscapeTime7,M5
+SF_TowerReturn,Tower_xscapeTime8,M5
