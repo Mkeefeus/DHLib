@@ -1,0 +1,328 @@
+// dhmod: a small command-line front end for Dishonored.Modding.
+using Dishonored.Modding;
+using Dishonored.Modding.Bridge;
+
+const string Usage = """
+    dhmod ping                          Check the connection
+    dhmod flags [set-prefix]            List flags that are True
+    dhmod flag <set> <flag> [true|false]  Read or change a flag
+    dhmod state <Package.Name>...       Show pickup states
+    dhmod destroy <Package.Name>...     Destroy pickups and verify
+    dhmod discard <level>...            Discard saved level state
+    dhmod discard-all                   Discard every saved level state
+    dhmod start <0-8> [--full]          Reset and start a mission (--full after abandoning it)
+    dhmod wait <0-8>                    Wait until the mission's first level is in play
+    dhmod dream                         Start the Outsider dream (it ends in the first hub bedroom)
+    dhmod skip-dream on|off             Make the first hub bed skip the Outsider dream (redo after a load)
+    dhmod heart | show-hud | hand-mark on|off   Give what the dream gives besides Blink and its rune
+    dhmod reveal <0-8>                  Show objectives the mission has added
+    dhmod inventory                     Show what the player is carrying
+    dhmod abilities                     Show powers, upgrades and bone charms
+    dhmod chaos                         Show the chaos score and level
+    dhmod display <Package.Name> <text>  Make a pickup show another item (per process: objects are not reused)
+    dhmod found Coins|Runes|BoneCharms <n>  Add to an end-screen Found counter
+    dhmod message <text>                Show a HUD message
+    dhmod watch-pickups <seconds>       Print pickups as the player takes them
+    dhmod watch-notes <seconds>         Print letters, books and audiographs as they are read, and pickups
+    dhmod monitor <seconds>             Print mission completions and flags turning on
+    dhmod grant coins|runes <n>
+    dhmod grant ammo <AmmoType> <n>  |  grant elixir Health|Mana <n>
+    dhmod grant weapon <Weapon>  |  grant power <Power> <1|2>  |  grant upgrade <Name>
+    dhmod grant charm random  |  grant charm <0-28> [1|2]  |  grant charm fixed <0-11>
+    dhmod grant item <path> [n]  |  grant key <name>
+    dhmod where                         Show the map, the player's placement and whether they have control
+    dhmod teleport <x> <y> <z> <pitch> <yaw> <roll>  Move the player
+    dhmod shop piero|griff              List a shop's entries (its level must be loaded)
+    dhmod restore-prison-hud            Show the HUD and hand mark the Prison hides
+    dhmod raw <command> [args...]       Run a bridge command
+    """;
+
+if (args.Length == 0 || args[0] is "help" or "--help")
+{
+    Console.WriteLine(Usage);
+    return 0;
+}
+
+try
+{
+    await using var game = await DishonoredGame.ConnectAsync();
+    string[] rest = args[1..];
+
+    switch (args[0])
+    {
+        case "ping":
+            Console.WriteLine($"{game.Bridge.Info}");
+            Console.WriteLine((await game.Bridge.RunAsync("system.ping")).RequireOk());
+            break;
+
+        case "flags":
+            var entries = await game.StoryFlags.ReadAllAsync();
+            string prefix = rest.FirstOrDefault() ?? "";
+            foreach (var entry in entries.Where(e => e.Value && e.FlagSet.StartsWith(prefix, StringComparison.Ordinal)))
+                Console.WriteLine($"{entry.Index} {entry.FlagSet} {entry.Flag ?? "<unknown>"}");
+            Console.WriteLine($"({entries.Count} entries, {entries.Count(e => e.Value)} True, {entries.Count(e => e.Flag is null)} unnamed)");
+            break;
+
+        case "flag" when rest.Length >= 2:
+            if (rest.Length >= 3) await game.StoryFlags.SetAsync(rest[0], rest[1], bool.Parse(rest[2]));
+            bool? value = await game.StoryFlags.GetAsync(rest[0], rest[1]);
+            Console.WriteLine(value?.ToString() ?? "no entry");
+            break;
+
+        case "state" when rest.Length >= 1:
+            PrintStates(await game.Pickups.GetStatesAsync(rest.Select(PickupId.Parse).ToList()));
+            break;
+
+        case "destroy" when rest.Length >= 1:
+            PrintStates(await game.Pickups.DestroyAsync(rest.Select(PickupId.Parse).ToList()));
+            break;
+
+        case "discard" when rest.Length >= 1:
+            await game.LevelStates.DiscardAsync(rest);
+            Console.WriteLine("discarded");
+            break;
+
+        case "discard-all":
+            await game.LevelStates.DiscardAllAsync();
+            Console.WriteLine("discarded all");
+            break;
+
+        case "start" when rest.Length >= 1:
+            var mission = (Mission)int.Parse(rest[0]);
+            var options = new MissionStartOptions
+            {
+                LevelReset = rest.Contains("--full") ? MissionLevelReset.Full : MissionLevelReset.Replay,
+            };
+            Console.WriteLine(await game.Missions.StartAsync(mission, options));
+            break;
+
+        case "dream":
+            await game.Missions.StartOutsiderDreamAsync();
+            await game.Missions.WaitUntilOutsiderDreamLoadedAsync();
+            Console.WriteLine("loaded");
+            break;
+
+        case "skip-dream" when rest is ["on" or "off"]:
+            Console.WriteLine(await game.Missions.SetOutsiderDreamSkippedAsync(rest[0] == "on")
+                ? $"dream skip {rest[0]}"
+                : "no bed that starts the dream is loaded");
+            break;
+
+        case "heart":
+            await game.Grants.GiveHeartAsync();
+            Console.WriteLine("given");
+            break;
+
+        case "show-hud":
+            await game.Player.ShowHudAsync();
+            Console.WriteLine("sent");
+            break;
+
+        case "hand-mark" when rest is ["on" or "off"]:
+            await game.Player.SetHandMarkAsync(rest[0] == "on");
+            Console.WriteLine($"hand mark {rest[0]}");
+            break;
+
+        case "wait" when rest.Length >= 1:
+            await game.Missions.WaitUntilLoadedAsync((Mission)int.Parse(rest[0]));
+            Console.WriteLine("loaded");
+            break;
+
+        case "where":
+            Console.WriteLine($"map {await game.Player.CurrentMapAsync()}");
+            Console.WriteLine($"placement {(await game.Player.ReadPlacementAsync())?.ToString() ?? "unknown"}");
+            Console.WriteLine($"has control {await game.Player.HasControlAsync()}");
+            break;
+
+        case "teleport" when rest.Length >= 6:
+            var to = new PlayerPlacement(Float(rest[0]), Float(rest[1]), Float(rest[2]), int.Parse(rest[3]), int.Parse(rest[4]), int.Parse(rest[5]));
+            await game.Player.TeleportAsync(to);
+            Console.WriteLine($"moved to {to}");
+            break;
+
+        case "shop" when rest.Length >= 1:
+            string shop = rest[0].ToLowerInvariant() switch { "piero" => Shop.Piero, "griff" => Shop.Griff, _ => rest[0] };
+            foreach (var entry in await game.Shop.ReadEntriesAsync(shop))
+                Console.WriteLine($"{entry.Index,2} tab {entry.Section} {entry.Cost,4} {entry.Name} | {entry.Item}"
+                    + (entry.AdditionalItem is { } extra ? $" +{extra}" : "")
+                    + (entry.Prerequisites.Count > 0 ? $" requires {string.Join(", ", entry.Prerequisites)}" : ""));
+            Console.WriteLine($"owned upgrades: {string.Join(", ", await game.Shop.ReadOwnedUpgradesAsync())}");
+            break;
+
+        case "restore-prison-hud":
+            await game.Missions.RestorePrisonHudAsync();
+            Console.WriteLine("sent");
+            break;
+
+        case "inventory":
+            var carried = await game.Inventory.ReadAsync();
+            Console.WriteLine($"coins {carried.Coins}, runes {carried.Runes}, elixirs {carried.HealthElixirs} health / {carried.ManaElixirs} mana");
+            Console.WriteLine($"ammo {string.Join(' ', carried.Ammo)}");
+            Console.WriteLine($"equipment {string.Join(", ", carried.Equipment)}");
+            Console.WriteLine($"{carried.Keys.Count} keys, {carried.Items.Count} items, backup held: {await game.Inventory.HasBackupAsync()}");
+            break;
+
+        case "chaos":
+            Console.WriteLine(await game.Chaos.ReadAsync());
+            break;
+
+        case "watch-pickups" when rest.Length >= 1:
+            await game.Events.StartAsync();
+            Console.WriteLine("watching");
+            using (var stop = new CancellationTokenSource(TimeSpan.FromSeconds(int.Parse(rest[0]))))
+            {
+                try
+                {
+                    await foreach (var taken in game.Events.Pickups.ReadAllAsync(stop.Token))
+                        Console.WriteLine($"{taken.Pickup} {taken.ClassName} tweak={taken.Tweak} at={taken.Position} redirected={taken.WasRedirected}");
+                }
+                catch (OperationCanceledException)
+                {
+                    // The watch time ended.
+                }
+            }
+            break;
+
+        case "watch-notes" when rest.Length >= 1:
+            await game.Notes.StartAsync();
+            Console.WriteLine("watching");
+            using (var stop = new CancellationTokenSource(TimeSpan.FromSeconds(int.Parse(rest[0]))))
+            {
+                var reads = Task.Run(async () =>
+                {
+                    await foreach (var note in game.Notes.Reads.ReadAllAsync(stop.Token))
+                        Console.WriteLine($"{DateTime.Now:HH:mm:ss} note read: {note.Kind} {note.Name} first={note.FirstRead?.ToString() ?? "unknown"} ({note.Source})");
+                });
+                var taken = Task.Run(async () =>
+                {
+                    await foreach (var pickup in game.Events.Pickups.ReadAllAsync(stop.Token))
+                        Console.WriteLine($"{DateTime.Now:HH:mm:ss} pickup: {pickup.Pickup} {pickup.ClassName}");
+                });
+                try
+                {
+                    await Task.WhenAll(reads, taken);
+                }
+                catch (OperationCanceledException)
+                {
+                    // The watch time ended.
+                }
+            }
+            break;
+
+        case "watch-events" when rest.Length >= 2:   // watch-events <seconds> <class> [function]
+            (await game.Bridge.RunAsync("events.watch", rest.Skip(1).ToArray())).RequireOk();
+            Console.WriteLine("watching");
+            using (var stop = new CancellationTokenSource(TimeSpan.FromSeconds(int.Parse(rest[0]))))
+            {
+                try
+                {
+                    await foreach (var seen in game.Bridge.Events.ReadAllAsync(stop.Token))
+                        Console.WriteLine($"{DateTime.Now:HH:mm:ss} {seen.ClassName} {seen.FunctionName} {seen.ObjectPath} {seen.Detail}");
+                }
+                catch (OperationCanceledException)
+                {
+                    // The watch time ended.
+                }
+            }
+            break;
+
+        case "monitor" when rest.Length >= 1:
+            game.Monitor.Start();
+            Console.WriteLine("monitoring");
+            using (var stop = new CancellationTokenSource(TimeSpan.FromSeconds(int.Parse(rest[0]))))
+            {
+                var completions = Task.Run(async () =>
+                {
+                    await foreach (var done in game.Monitor.Completions.ReadAllAsync(stop.Token)) Console.WriteLine(done);
+                });
+                var flags = Task.Run(async () =>
+                {
+                    await foreach (var flag in game.Monitor.FlagsRaised.ReadAllAsync(stop.Token)) Console.WriteLine(flag);
+                });
+                try
+                {
+                    await Task.WhenAll(completions, flags);
+                }
+                catch (OperationCanceledException)
+                {
+                    // The watch time ended.
+                }
+            }
+            break;
+
+        case "display" when rest.Length >= 2:
+            await game.PickupDisplays.ShowAsync(PickupId.Parse(rest[0]), rest[1]);
+            Console.WriteLine("display set");
+            break;
+
+        case "display-restore" when rest.Length >= 1:
+            await game.PickupDisplays.RestoreAsync(PickupId.Parse(rest[0]));
+            Console.WriteLine("restored");
+            break;
+
+        case "found" when rest.Length >= 2:
+            await game.PickupDisplays.AddFoundAsync(Enum.Parse<FoundStat>(rest[0]), int.Parse(rest[1]));
+            Console.WriteLine("added");
+            break;
+
+        case "message" when rest.Length >= 1:
+            await game.PickupDisplays.ShowMessageAsync(rest[0]);
+            Console.WriteLine("shown");
+            break;
+
+        case "abilities":
+            var abilities = await game.Abilities.ReadAsync();
+            Console.WriteLine("powers " + string.Join(" ", abilities.Powers.Select(p => $"{p.Key}={p.Value}")));
+            Console.WriteLine("upgrades " + string.Join(" ", abilities.Upgrades));
+            Console.WriteLine("charms " + string.Join(" ", abilities.Charms.Select(c => c.Level == 2 ? $"{c.Index}(II)" : $"{c.Index}")));
+            break;
+
+        case "grant" when rest.Length >= 2:
+            await GrantAsync(game, rest);
+            Console.WriteLine("granted");
+            break;
+
+        case "reveal" when rest.Length >= 1:
+            Console.WriteLine($"revealed {await game.Objectives.RevealAddedAsync((Mission)int.Parse(rest[0]))}");
+            break;
+
+        case "raw" when rest.Length >= 1:
+            var result = await game.Bridge.RunAsync(rest[0], rest[1..]);
+            Console.WriteLine($"{result.Status}: {result.Output}");
+            return result.IsOk ? 0 : 1;
+
+        default:
+            Console.Error.WriteLine(Usage);
+            return 2;
+    }
+    return 0;
+}
+catch (Exception exception) when (exception is BridgeException or FormatException)
+{
+    Console.Error.WriteLine($"error: {exception.Message}");
+    return 1;
+}
+
+static Task GrantAsync(DishonoredGame game, string[] a) => a[0] switch
+{
+    "coins" => game.Grants.GiveCoinsAsync(int.Parse(a[1])),
+    "runes" => game.Grants.GiveRunesAsync(int.Parse(a[1])),
+    "ammo" => game.Grants.GiveAmmoAsync(Enum.Parse<AmmoType>(a[1]), int.Parse(a[2])),
+    "elixir" => game.Grants.GiveElixirAsync(Enum.Parse<ElixirType>(a[1]), int.Parse(a[2])),
+    "weapon" => game.Grants.GiveWeaponAsync(Enum.Parse<Weapon>(a[1])),
+    "power" => game.Grants.GivePowerAsync(Enum.Parse<Power>(a[1]), int.Parse(a[2])),
+    "upgrade" => game.Grants.GiveUpgradeAsync(a[1]),
+    "charm" when a[1] == "random" => game.Grants.GiveRandomBoneCharmAsync(),
+    "charm" when a[1] == "fixed" => game.Grants.GiveBoneCharmAsync(BoneCharm.Fixed(int.Parse(a[2]))),
+    "charm" => game.Grants.GiveBoneCharmAsync(new BoneCharm(int.Parse(a[1]), a.Length > 2 ? int.Parse(a[2]) : 1)),
+    "item" => game.Grants.GiveItemAsync(a[1], a.Length > 2 ? int.Parse(a[2]) : 1),
+    "key" => game.Grants.GiveKeyAsync(a[1]),
+    _ => throw new FormatException($"unknown grant: {a[0]}"),
+};
+
+static float Float(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+
+static void PrintStates(IReadOnlyDictionary<PickupId, PickupState> states)
+{
+    foreach (var (pickup, state) in states) Console.WriteLine($"{state,-15} {pickup}");
+}

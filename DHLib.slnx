@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Dishonored.Modding/Dishonored.Modding.csproj" />
+  <Project Path="Dishonored.Tool/Dishonored.Tool.csproj" />
+</Solution>
