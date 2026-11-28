@@ -42,6 +42,16 @@ The library changes the memory and saves of a running game. **Back up your saves
 
 Work in progress. The API may change. Not every call has been tested in the game.
 
+## Use of AI
+
+This library was developed with heavy use of AI. Claude, Anthropic's AI model, working through Claude Code, wrote most
+of the code and documentation under the author's direction. It also did much of the research into how the game works,
+including running experiments against the live game, some of them unattended.
+
+The author set the goals and design rules, made the design decisions and tested behavior in the game. Do not assume that
+every line has been reviewed by a person, or that every call has been tried in the game. [CLAUDE.md](CLAUDE.md) holds
+the instructions AI assistants follow in this repository.
+
 ## License
 
 [MIT](LICENSE).
