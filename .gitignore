@@ -1,0 +1,8 @@
+bin/
+obj/
+native/build/
+__pycache__/
+*.pyc
+.vs/
+.vscode/
+*.user
