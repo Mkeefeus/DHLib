@@ -23,7 +23,6 @@ public sealed class DishonoredGame : IAsyncDisposable
         Objectives = new Objectives(bridge);
         Chaos = new Chaos(bridge);
         Inventory = new Inventory(bridge);
-        Grants = new Grants(bridge, console);
         Missions = new Missions(bridge, StoryFlags, Dialogue, Objectives, LevelStates);
         Player = new Player(bridge, console);
         Saves = new Saves(bridge);
@@ -31,8 +30,9 @@ public sealed class DishonoredGame : IAsyncDisposable
         Events = new GameEvents(bridge);
         Notes = new Notes(bridge, Events, Inventory);
         Shop = new Shop(bridge, Events);
-        PickupDisplays = new PickupDisplays(bridge);
         Sounds = new Sounds(bridge);
+        PickupDisplays = new PickupDisplays(bridge, Sounds);
+        Grants = new Grants(bridge, console, PickupDisplays);
         Monitor = new MissionMonitor(bridge, StoryFlags);
         Abilities = new Abilities(bridge);
         Overlay = new ScreenOverlay(bridge);

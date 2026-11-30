@@ -28,7 +28,7 @@ const string Usage = """
     dhmod grant coins|runes <n>
     dhmod grant ammo <AmmoType> <n>  |  grant elixir Health|Mana <n>
     dhmod grant weapon <Weapon>  |  grant power <Power> <1|2>  |  grant upgrade <Name>
-    dhmod grant charm random  |  grant charm <0-28> [1|2]  |  grant charm fixed <0-11>
+    dhmod grant charm random [fixed]  |  grant charm <0-28> [1|2]  |  grant charm fixed <0-11>
     dhmod grant item <path> [n]  |  grant key <name>
     dhmod where                         Show the map, the player's placement and whether they have control
     dhmod teleport <x> <y> <z> <pitch> <yaw> <roll>  Move the player
@@ -312,7 +312,7 @@ static Task GrantAsync(DishonoredGame game, string[] a) => a[0] switch
     "weapon" => game.Grants.GiveWeaponAsync(Enum.Parse<Weapon>(a[1])),
     "power" => game.Grants.GivePowerAsync(Enum.Parse<Power>(a[1]), int.Parse(a[2])),
     "upgrade" => game.Grants.GiveUpgradeAsync(a[1]),
-    "charm" when a[1] == "random" => game.Grants.GiveRandomBoneCharmAsync(),
+    "charm" when a[1] == "random" => game.Grants.GiveRandomBoneCharmAsync(includeFixed: a.Length > 2 && a[2] == "fixed"),
     "charm" when a[1] == "fixed" => game.Grants.GiveBoneCharmAsync(BoneCharm.Fixed(int.Parse(a[2]))),
     "charm" => game.Grants.GiveBoneCharmAsync(new BoneCharm(int.Parse(a[1]), a.Length > 2 ? int.Parse(a[2]) : 1)),
     "item" => game.Grants.GiveItemAsync(a[1], a.Length > 2 ? int.Parse(a[2]) : 1),

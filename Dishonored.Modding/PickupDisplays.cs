@@ -38,6 +38,7 @@ public sealed class PickupDisplays
     private static readonly string[] ExtraMessages = ["m_SingleItemPickupMessage", "m_OnPickupMessage", "m_SingleAmmoPickupMessage"];
 
     private readonly BridgeClient _bridge;
+    private readonly Sounds _sounds;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Dictionary<(string Name, string? Icon, string Sound), DisplayKit> _kits = [];
     private readonly Dictionary<(string Tweak, string Name), string> _clones = [];
@@ -45,7 +46,11 @@ public sealed class PickupDisplays
     private readonly Dictionary<PickupId, (string Field, string Original)> _replaced = [];
     private bool _hooked;
 
-    internal PickupDisplays(BridgeClient bridge) => _bridge = bridge;
+    internal PickupDisplays(BridgeClient bridge, Sounds sounds)
+    {
+        _bridge = bridge;
+        _sounds = sounds;
+    }
 
     /// <summary>Makes the pickup's next collection show this item and grant nothing.</summary>
     /// <param name="pickup">The pickup. Its level must be loaded.</param>
@@ -106,19 +111,25 @@ public sealed class PickupDisplays
     /// <param name="text">The name to show.</param>
     /// <param name="icon">An icon name, such as one from <see cref="GameIcons"/>. Null shows the coin icon.</param>
     /// <param name="sound">
-    /// The path of a loaded sound event, such as one from <see cref="GameSounds"/>. Null plays the ammo pickup sound.
-    /// <see cref="Sounds.LoadAsync(string)"/> loads one that the level does not have.
+    /// The path of a sound event, such as one from <see cref="GameSounds"/>. Null plays the ammo pickup sound. Any other
+    /// sound than those in <see cref="GameSounds"/> must already be loaded.
     /// </param>
     /// <remarks>
-    /// Each new combination of text, icon and sound keeps a set of display objects for the rest of the game session.
+    /// A sound from <see cref="GameSounds"/> is loaded first if the game does not have it, and is then kept until the game
+    /// quits, as with <see cref="Sounds.LoadAsync(string)"/>. Each new combination of text, icon and sound also keeps a set
+    /// of display objects for the rest of the game session.
     /// </remarks>
-    /// <exception cref="BridgeException">A step failed.</exception>
+    /// <exception cref="BridgeException">A step failed, or the bridge is too old to load sounds.</exception>
     public async Task ShowPopupAsync(string text, string? icon = null, string? sound = null)
     {
         await _lock.WaitAsync();
         try
         {
-            DisplayKit kit = await GetKitAsync(text, icon, sound ?? PickupSound);
+            string popupSound = sound ?? PickupSound;
+            // Asked every time, because only the game knows whether the sound is still there, such as after a restart.
+            if (GameSounds.Banks.ContainsKey(popupSound)) await _sounds.LoadAsync(popupSound);
+
+            DisplayKit kit = await GetKitAsync(text, icon, popupSound);
             var results = await _bridge.RunBatchAsync(
             [
                 new BridgeCommand("action.run", GamePaths.PlayerPawn, "OnGivePickup",

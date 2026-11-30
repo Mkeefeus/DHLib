@@ -3,8 +3,9 @@ namespace Dishonored.Modding;
 /// <summary>Paths of some of the game's interface sound events, for popups.</summary>
 /// <remarks>
 /// Where an icon in <see cref="GameIcons"/> has a matching sound, both have the same name.
-/// A sound has to be loaded to be used, and using one that is not loaded fails. <see cref="Sounds.LoadAsync(string)"/>
-/// loads one that the level does not have. Where each one is comes from the game's packages. Only <see cref="Coin"/>,
+/// A sound has to be loaded to be used. <see cref="PickupDisplays.ShowPopupAsync"/> loads these itself, and
+/// <see cref="Sounds.LoadAsync(string)"/> loads one for other uses. Where each one is comes from the game's packages. Only
+/// <see cref="Coin"/>,
 /// <see cref="Rune"/> and <see cref="Book"/> have been heard in popups.
 /// </remarks>
 public static class GameSounds
@@ -42,25 +43,25 @@ public static class GameSounds
     /// <summary>A menu failure. In the game's script package, so expected to be loaded in every level.</summary>
     public const string Failure = "Snd_UI_Ingame.UI_Failure";
 
-    /// <summary>Picking up coins. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up coins. Only in some levels.</summary>
     public const string Coin = "Snd_UI_Ingame.Snd_UI_Ingame_Gold_Pickup";
 
-    /// <summary>Picking up a rune. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up a rune. Only in some levels.</summary>
     public const string Rune = "Snd_UI_Ingame.Snd_UI_Rune_Pickup";
 
-    /// <summary>Picking up a bone charm. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up a bone charm. Only in some levels.</summary>
     public const string BoneCharm = "Snd_UI_Ingame.Snd_UI_Ingame_Charms_Pickup";
 
-    /// <summary>Picking up an elixir. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up an elixir. Only in some levels.</summary>
     public const string Elixir = "Snd_UI_Ingame.Snd_UI_Ingame_Elixir_Pickup";
 
-    /// <summary>Picking up a key. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up a key. Only in some levels.</summary>
     public const string Key = "Snd_UI_Ingame.Snd_UI_Ingame_Key_Pickup";
 
-    /// <summary>Picking up a book. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up a book. Only in some levels.</summary>
     public const string Book = "Snd_UI_Ingame.Snd_UI_Ingame_Book_Pickup";
 
-    /// <summary>Picking up an item. Only in some levels. Load it with <see cref="Sounds.LoadAsync(string)"/> first.</summary>
+    /// <summary>Picking up an item. Only in some levels.</summary>
     public const string Generic = "Snd_UI_Ingame.Snd_UI_Ingame_Generic_Pickup";
 
     private const string UiBank = "Snd_UI_Ingame.Bank_UI";

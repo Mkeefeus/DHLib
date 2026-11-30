@@ -5,7 +5,8 @@ namespace Dishonored.Modding;
 /// <summary>Loads sounds that the current level does not have, so they can be used anywhere.</summary>
 /// <remarks>
 /// A loaded sound is kept until the game quits, so loading it once per game session is enough. Loading it again is safe
-/// and does not load its audio twice. Nothing is loaded until it is asked for.
+/// and does not load its audio twice. Nothing is loaded until it is asked for, either here or by showing a popup with the
+/// sound (<see cref="PickupDisplays.ShowPopupAsync"/>).
 /// </remarks>
 public sealed class Sounds
 {

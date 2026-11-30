@@ -15,6 +15,9 @@ public readonly record struct BoneCharm(int Index, int Level = 1)
     /// <summary>The fixed charms' ids start here.</summary>
     public const int FixedBase = 10000000;
 
+    /// <summary>How many fixed charms there are.</summary>
+    public const int FixedCount = 12;
+
     /// <summary>The fixed charm with this number, 0 to 11 (<c>kind=scripted</c>, <c>index</c> in the CSV).</summary>
     public static BoneCharm Fixed(int number) => new(FixedBase + number);
 

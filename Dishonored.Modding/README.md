@@ -104,11 +104,17 @@ await game.Grants.GiveRunesAsync(1);
 await game.Grants.GivePowerAsync(Power.DarkVision, 1);
 await game.Grants.GiveUpgradeAsync("SilentRunning");
 await game.Grants.GiveRandomBoneCharmAsync();
+await game.Grants.GiveRandomBoneCharmAsync(includeFixed: true);  // may also draw a fixed charm, not yet tried
 await game.Grants.GiveAmmoAsync(AmmoType.Bolt, 5);
 await game.Grants.GiveElixirAsync(ElixirType.Mana, 1);
 await game.Grants.GiveWeaponAsync(Weapon.SpringRazor);
 await game.Grants.GiveKeyAsync("Piero's Workshop Key");
+await game.Grants.GiveCoinsAsync(100, showPopup: false);  // silently
 ```
+
+Coins, runes, ammo, elixirs, bone charms and keys show the pickup popup with their icon and sound. Pass
+`showPopup: false` to give them silently, such as when restoring an inventory or showing your own popup. Of these
+popups, only the coin and rune combinations have been seen in the game, and not yet through these calls.
 
 - A save load rolls back grants, so the caller must keep its own record and top up after each load.
 - Abstract items stack: giving a blueprint twice leaves a quantity of 2, so grant one-time items only once.
@@ -216,20 +222,15 @@ optionally, an icon name and a sound event path. `GameIcons` and `GameSounds` li
 that is loaded works too. The default sound is the ammo pickup:
 
 ```csharp
-await game.PickupDisplays.ShowPopupAsync("Received Mario's Power Star", GameIcons.Rune, GameSounds.Notification);
+await game.PickupDisplays.ShowPopupAsync("Received Mario's Power Star", GameIcons.Rune, GameSounds.Rune);
 ```
 
-Some sounds are only in some levels, and using one that is not loaded fails. `game.Sounds.LoadAsync` loads a sound in any
-level and keeps it until the game quits, so once per game session is enough:
+Some sounds are only in some levels. `ShowPopupAsync` loads a `GameSounds` sound that the game does not have and keeps it
+until the game quits. To load one for another use, call `game.Sounds.LoadAsync`.
 
-```csharp
-await game.Sounds.LoadAsync(GameSounds.Rune);
-await game.PickupDisplays.ShowPopupAsync("Rune", GameIcons.Rune, GameSounds.Rune);
-```
-
-Only `GameSounds.Rune` has been loaded this way in the game. Loaded in Coldridge Prison, which does not have it, it
-played there, in the Hound Pits Pub, which does, and back in the prison, without being loaded again. Other sounds and
-levels have not been tried.
+Only the rune sound has been loaded into a level without it: in Coldridge Prison, both by `LoadAsync` and by
+`ShowPopupAsync`. After `LoadAsync` it also played in the Hound Pits Pub and back in the prison. Loading other missing
+sounds, and other levels, have not been tried.
 
 ## Building your own detectors
 
