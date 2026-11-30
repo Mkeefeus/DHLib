@@ -211,6 +211,26 @@ The crosshair and popup show the given name, nothing is granted, and the game re
 restores every pickup, so apply displays again after each load. Notes stay in the world, so call `RestoreAsync` once one
 has been taken.
 
+`ShowPopupAsync` shows the same popup at any time, with no pickup in the world and nothing granted. It takes the text and,
+optionally, an icon name and a sound event path. `GameIcons` and `GameSounds` list known values, and any other name
+that is loaded works too. The default sound is the ammo pickup:
+
+```csharp
+await game.PickupDisplays.ShowPopupAsync("Received Mario's Power Star", GameIcons.Rune, GameSounds.Notification);
+```
+
+Some sounds are only in some levels, and using one that is not loaded fails. `game.Sounds.LoadAsync` loads a sound in any
+level and keeps it until the game quits, so once per game session is enough:
+
+```csharp
+await game.Sounds.LoadAsync(GameSounds.Rune);
+await game.PickupDisplays.ShowPopupAsync("Rune", GameIcons.Rune, GameSounds.Rune);
+```
+
+Only `GameSounds.Rune` has been loaded this way in the game. Loaded in Coldridge Prison, which does not have it, it
+played there, in the Hound Pits Pub, which does, and back in the prison, without being loaded again. Other sounds and
+levels have not been tried.
+
 ## Building your own detectors
 
 The library reports raw observations. Rules about what counts as a check belong to the caller:
@@ -241,6 +261,7 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.Input` | Takes keys from the game for menus, and reads the mouse |
 | `game.Monitor` | Mission completions, story flags turning on, and a tick with the flags, map and end screen |
 | `game.PickupDisplays` | Show another item on a pickup, adjust Found totals, show HUD messages |
+| `game.Sounds` | Load sounds that the current level does not have |
 | `game.Events` | Pushed events, such as pickups collected |
 | `game.Shop` | Read and change shop entries, make stand-ins and display items, read or remove what a purchase gave |
 | `game.Notes` | Letters, books and audiographs being read or played |

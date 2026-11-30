@@ -79,6 +79,7 @@ Arguments in `[brackets]` are optional. `system.commands` lists what the connect
 | `array.resize` | `object property size` | New array |
 | `array.append` | `object property value` | New array |
 | `action.run` | `target handler class [field=value...]` | Creates an action, fills it and passes it to the handler in one step. `name[]=n` resizes an array field |
+| `sound.load` | `bank event` | Makes a sound event playable. Creates the event and its bank if they are missing, loads the bank from its `.pck` file unless it is already loaded, and pins both until the game quits. Both paths are `Package.Name`. Returns what was created and loaded |
 | `events.watch` | `class [function] [block]` | Pushes matching script events to all clients. With `block`, the game skips the call and the event's detail is `blocked` |
 | `events.unwatch` | `[class]` | Stops one watch, or all of them |
 | `overlay.set` | `element...` | Replaces what the bridge draws each frame. `rect\|x\|y\|w\|h\|RRGGBBAA` `text\|x\|y\|scale\|RRGGBBAA\|font\|text` or `image\|x\|y\|w\|h\|RRGGBBAA\|texture\|u\|v\|uWidth\|vHeight` (texture coordinates are fractions). Positions are fractions of the screen; text scale 1 is the font's size at 1080p; font is an object path or `-` |

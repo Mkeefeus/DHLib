@@ -18,6 +18,9 @@ using StaticConstructObjectFn = UObject*(__cdecl*)(UObject* objectClass, UObject
                                                    unsigned __int64 flags, UObject* objectTemplate, void* error,
                                                    UObject* subobjectRoot, void* instanceGraph);
 
+using FNameConstructorFn = void(__fastcall*)(FName* self, void* edx, const wchar_t* text, int number, int findType,
+                                             int split);
+
 bool IsGiven(const std::string& argument) { return !argument.empty() && argument != "-"; }
 
 FString BorrowString(std::wstring& text) {
@@ -103,11 +106,6 @@ bool RunConsoleCommand(const std::string& command, std::string& output) {
 
 bool ConstructObject(const std::string& classPath, const std::string& outerPath, const std::string& name,
                      const std::string& templatePath, std::string& output) {
-    if (std::memcmp(reinterpret_cast<const void*>(L::StaticConstructObject), L::StaticConstructObjectPrologue,
-                    sizeof L::StaticConstructObjectPrologue) != 0) {
-        output = "StaticConstructObject prologue mismatch (wrong build?)";
-        return false;
-    }
     UObject* objectClass = objects::Find(classPath);
     if (!objectClass || objects::ClassName(objectClass) != "Class") {
         output = "class not found: " + classPath;
@@ -151,18 +149,48 @@ bool ConstructObject(const std::string& classPath, const std::string& outerPath,
         }
     }
 
+    UObject* created = NewObject(objectClass, outer, objectName, 0, objectTemplate, output);
+    if (!created) return false;
+    output = objects::ClassName(created) + " " + objects::PathName(created);
+    return true;
+}
+
+UObject* NewObject(UObject* objectClass, UObject* outer, FName name, unsigned __int64 flags, UObject* objectTemplate,
+                   std::string& error) {
+    if (std::memcmp(reinterpret_cast<const void*>(L::StaticConstructObject), L::StaticConstructObjectPrologue,
+                    sizeof L::StaticConstructObjectPrologue) != 0) {
+        error = "StaticConstructObject prologue mismatch (wrong build?)";
+        return nullptr;
+    }
     void* engineError = *reinterpret_cast<void**>(L::GError);
     if (!engineError) {
-        output = "GError is null";
-        return false;
+        error = "GError is null";
+        return nullptr;
     }
     UObject* created = reinterpret_cast<StaticConstructObjectFn>(L::StaticConstructObject)(
-        objectClass, outer, objectName, 0, objectTemplate, engineError, nullptr, nullptr);
-    if (!created) {
-        output = "StaticConstructObject returned null";
+        objectClass, outer, name, flags, objectTemplate, engineError, nullptr, nullptr);
+    if (!created) error = "StaticConstructObject returned null";
+    return created;
+}
+
+bool AddName(const std::string& text, FName& name, std::string& error) {
+    if (std::memcmp(reinterpret_cast<const void*>(L::FNameConstructor), L::FNameConstructorPrologue,
+                    sizeof L::FNameConstructorPrologue) != 0) {
+        error = "FName constructor prologue mismatch (wrong build?)";
         return false;
     }
-    output = objects::ClassName(created) + " " + objects::PathName(created);
+    std::wstring wide = values::Widen(text);
+    name = { -1, -1 };
+    reinterpret_cast<FNameConstructorFn>(L::FNameConstructor)(&name, nullptr, wide.c_str(), 0, 1, 1);
+    if (name.Index >= 0) return true;
+    error = "could not add name: " + text;
+    return false;
+}
+
+bool PinObject(UObject* object, std::string& error) {
+    reflection::ResolvedProperty flags;
+    if (!reflection::Resolve(object, "ObjectFlags", flags, error)) return false;
+    *reinterpret_cast<unsigned __int64*>(flags.address) |= L::ObjectIsPinned;
     return true;
 }
 

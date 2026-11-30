@@ -20,10 +20,17 @@ inline constexpr uintptr_t ProcessInternal = 0x0045FF10;       // shared native 
 inline constexpr uintptr_t StaticConstructObject = 0x004955A0;
 inline constexpr uintptr_t FNameConstructor = 0x00449730;
 inline constexpr uintptr_t ArrayRealloc = 0x004246E0;          // realloc(ptr, oldBytes, newBytes, align), cdecl
+inline constexpr uintptr_t AkBankLoad = 0x004C7210;       // loads "<object name>.pck", then the bank, thiscall
+inline constexpr uintptr_t AkBankUnload = 0x004C7680;     // does nothing if m_AkPackageID is 0, thiscall
+inline constexpr uintptr_t AkEventUpdateId = 0x004C7840;  // sets m_akID from the object's name, thiscall
 
 // Function prologues, checked before the function is patched or called
 inline constexpr uint8_t ProcessEventPrologue[5] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF };
 inline constexpr uint8_t StaticConstructObjectPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0xE3, 0xD8, 0xF1, 0x00 };
+inline constexpr uint8_t FNameConstructorPrologue[9] = { 0x55, 0x8B, 0xEC, 0x81, 0xEC, 0x98, 0x0C, 0x00, 0x00 };
+inline constexpr uint8_t AkBankLoadPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0xB0, 0xF2, 0xF1, 0x00 };
+inline constexpr uint8_t AkBankUnloadPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x78, 0x65, 0xF1, 0x00 };
+inline constexpr uint8_t AkEventUpdateIdPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x78, 0x65, 0xF1, 0x00 };
 
 // Virtual function table slots
 inline constexpr int ProcessEventVtableSlot = 59;
@@ -59,6 +66,10 @@ inline constexpr uintptr_t Flags = 0x80, NativeIndex = 0x84, ParmCount = 0x91, P
 namespace name_entry {
 inline constexpr uintptr_t Text = 0x10;
 }
+
+// Object flags
+inline constexpr unsigned __int64 ObjectIsPinned = 0x4000;       // RF_RootSet
+inline constexpr unsigned __int64 ObjectIsPublic = 0x400000000;  // RF_Public
 
 // Property flags
 inline constexpr uint32_t PropertyIsParm = 0x80, PropertyIsOutParm = 0x100, PropertyIsReturnParm = 0x400;

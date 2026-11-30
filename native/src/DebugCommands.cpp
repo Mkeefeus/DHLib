@@ -18,6 +18,7 @@ void AddDebugCommands(std::vector<CommandInfo>&) {}
 #include <unordered_map>
 
 #include "Allocator.h"
+#include "EngineCalls.h"
 #include "EngineLayout.h"
 #include "Objects.h"
 #include "Reflection.h"
@@ -209,14 +210,12 @@ bool ObjectFlags(const Args& args, std::string& output) {
 }
 
 bool MakeName(const Args& args, std::string& output) {
-    using FNameConstructor = void(__fastcall*)(FName* self, void* edx, const wchar_t* text, int number, int findType, int split);
-    std::wstring text = values::Widen(args[0]);
-    FName name = { -1, -1 };
-    reinterpret_cast<FNameConstructor>(L::FNameConstructor)(&name, nullptr, text.c_str(), 0, 1, 1);
+    FName name;
+    if (!engine::AddName(args[0], name, output)) return false;
     char line[128];
     snprintf(line, sizeof line, "Index=%d Number=%d text=%s", name.Index, name.Number, objects::ToString(name).c_str());
     output = line;
-    return name.Index >= 0;
+    return true;
 }
 
 bool AllocatorTest(const Args&, std::string& output) { return allocator::Verify(output); }

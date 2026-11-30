@@ -27,7 +27,7 @@ public enum FoundStat
 /// </remarks>
 public sealed class PickupDisplays
 {
-    private const string PickupSound = "Snd_UI_Ingame.Snd_UI_Ingame_Gold_Pickup";
+    private const string PickupSound = GameSounds.Ammo;
     private const string CoinItem = "Money_twk_Abs.AbstractItems.Coins_AbsItm";
 
     // Pickup classes keep their tweak in differently named fields.
@@ -39,7 +39,7 @@ public sealed class PickupDisplays
 
     private readonly BridgeClient _bridge;
     private readonly SemaphoreSlim _lock = new(1, 1);
-    private readonly Dictionary<(string Name, string? Icon), DisplayKit> _kits = [];
+    private readonly Dictionary<(string Name, string? Icon, string Sound), DisplayKit> _kits = [];
     private readonly Dictionary<(string Tweak, string Name), string> _clones = [];
     private readonly Dictionary<string, string> _cloneOrigins = [];
     private readonly Dictionary<PickupId, (string Field, string Original)> _replaced = [];
@@ -50,7 +50,7 @@ public sealed class PickupDisplays
     /// <summary>Makes the pickup's next collection show this item and grant nothing.</summary>
     /// <param name="pickup">The pickup. Its level must be loaded.</param>
     /// <param name="displayName">The name to show.</param>
-    /// <param name="icon">An icon name from the game's icon package. Null keeps the coin icon.</param>
+    /// <param name="icon">An icon name, such as one from <see cref="GameIcons"/>. Null keeps the coin icon.</param>
     /// <exception cref="BridgeException">The pickup is not loaded, or a step failed.</exception>
     public async Task ShowAsync(PickupId pickup, string displayName, string? icon = null)
     {
@@ -63,7 +63,7 @@ public sealed class PickupDisplays
                 _hooked = true;
             }
 
-            DisplayKit kit = await GetKitAsync(displayName, icon);
+            DisplayKit kit = await GetKitAsync(displayName, icon, PickupSound);
             var (field, current) = await FindTweakAsync(pickup);
             string original = _cloneOrigins.GetValueOrDefault(current, current);  // already showing something else
             string clone = await GetCloneAsync(original, displayName);
@@ -92,6 +92,41 @@ public sealed class PickupDisplays
         {
             if (!_replaced.Remove(pickup, out var entry)) return;
             (await _bridge.RunAsync("property.set", pickup.ObjectPath, entry.Field, entry.Original)).RequireOk();
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Shows the game's pickup popup now, without a pickup in the world. The player receives nothing: a display item is
+    /// given to raise the popup and removed again.
+    /// </summary>
+    /// <param name="text">The name to show.</param>
+    /// <param name="icon">An icon name, such as one from <see cref="GameIcons"/>. Null shows the coin icon.</param>
+    /// <param name="sound">
+    /// The path of a loaded sound event, such as one from <see cref="GameSounds"/>. Null plays the ammo pickup sound.
+    /// <see cref="Sounds.LoadAsync(string)"/> loads one that the level does not have.
+    /// </param>
+    /// <remarks>
+    /// Each new combination of text, icon and sound keeps a set of display objects for the rest of the game session.
+    /// </remarks>
+    /// <exception cref="BridgeException">A step failed.</exception>
+    public async Task ShowPopupAsync(string text, string? icon = null, string? sound = null)
+    {
+        await _lock.WaitAsync();
+        try
+        {
+            DisplayKit kit = await GetKitAsync(text, icon, sound ?? PickupSound);
+            var results = await _bridge.RunBatchAsync(
+            [
+                new BridgeCommand("action.run", GamePaths.PlayerPawn, "OnGivePickup",
+                    "DishonoredGame.DisSeqAct_GivePickup", $"m_pPickup={kit.Tweak}"),
+                new BridgeCommand("action.run", GamePaths.PlayerPawn, "OnRemoveAbstractItem",
+                    "DishonoredGame.DisSeqAct_RemoveAbstractItem", $"m_pItemToRemove={kit.Item}", "m_Quantity=1"),
+            ], stopOnError: true);
+            foreach (var result in results) result.RequireOk();
         }
         finally
         {
@@ -138,10 +173,10 @@ public sealed class PickupDisplays
         throw new BridgeException($"no tweak found on {pickup} (is its level loaded?)");
     }
 
-    // One set of display objects per name and icon, pinned so the garbage collector keeps them across loads.
-    private async Task<DisplayKit> GetKitAsync(string name, string? icon)
+    // One set of display objects per name, icon and sound, pinned so the garbage collector keeps them across loads.
+    private async Task<DisplayKit> GetKitAsync(string name, string? icon, string sound)
     {
-        if (_kits.TryGetValue((name, icon), out var kit)) return kit;
+        if (_kits.TryGetValue((name, icon, sound), out var kit)) return kit;
 
         string item = await CreatePinnedAsync("DishonoredGame.DisAbstractItem", CoinItem);
         string tweak = await CreatePinnedAsync("DishonoredGame.DisTweaks_AbstractItemPickup");
@@ -160,7 +195,7 @@ public sealed class PickupDisplays
             new BridgeCommand("property.set", item, "m_bRemoveAtZeroQuantity", "True"),
             new BridgeCommand("property.set", tweak, "m_pAbstractItem", item),
             new BridgeCommand("property.set", tweak, "m_Quantity", "1"),
-            new BridgeCommand("property.set", tweak, "m_pPickupSoundEvent", PickupSound),
+            new BridgeCommand("property.set", tweak, "m_pPickupSoundEvent", sound),
             new BridgeCommand("property.set", tweak, "m_bIsKeyItem", "True"),
             new BridgeCommand("property.set", tweak, "m_bNoPhysics", "True"),
             new BridgeCommand("property.set", tweak, "m_bFixupDefaultsCalled", "True"),
@@ -172,8 +207,8 @@ public sealed class PickupDisplays
         ], stopOnError: true);
         foreach (var result in results) result.RequireOk();
 
-        kit = new DisplayKit(give, remove);
-        _kits[(name, icon)] = kit;
+        kit = new DisplayKit(item, tweak, give, remove);
+        _kits[(name, icon, sound)] = kit;
         return kit;
     }
 
@@ -209,5 +244,5 @@ public sealed class PickupDisplays
         return created[(created.IndexOf(' ') + 1)..];
     }
 
-    private sealed record DisplayKit(string GiveAction, string RemoveAction);
+    private sealed record DisplayKit(string Item, string Tweak, string GiveAction, string RemoveAction);
 }

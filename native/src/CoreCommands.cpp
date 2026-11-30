@@ -13,6 +13,7 @@
 #include "PickupRedirect.h"
 #include "Reflection.h"
 #include "SelfTest.h"
+#include "Sounds.h"
 #include "Values.h"
 
 namespace dh {
@@ -95,17 +96,9 @@ bool ObjectProperties(const Args& args, std::string& output) {
     return true;
 }
 
-// Sets RF_RootSet, so the garbage collector never frees the object.
-bool PinObject(UObject* object, std::string& output) {
-    ResolvedProperty flags;
-    if (!reflection::Resolve(object, "ObjectFlags", flags, output)) return false;
-    *reinterpret_cast<unsigned __int64*>(flags.address) |= 0x4000;
-    return true;
-}
-
 bool ObjectPin(const Args& args, std::string& output) {
     UObject* object = RequireObject(args[0], output);
-    if (!object || !PinObject(object, output)) return false;
+    if (!object || !engine::PinObject(object, output)) return false;
     output = objects::PathName(object);
     return true;
 }
@@ -121,7 +114,7 @@ bool ObjectConstruct(const Args& args, std::string& output) {
         output = "new object not found: " + created;
         return false;
     }
-    if (!PinObject(object, output)) return false;
+    if (!engine::PinObject(object, output)) return false;
     output = created;
     return true;
 }
@@ -204,6 +197,10 @@ bool ActionRun(const Args& args, std::string& output) {
     }
     return engine::CallFunction(target, args[1], { objects::PathName(action) }, output);
 }
+
+// ----- sounds -------------------------------------------------------------------------------------------------------
+
+bool SoundLoad(const Args& args, std::string& output) { return sounds::Load(args[0], args[1], output); }
 
 // ----- events -------------------------------------------------------------------------------------------------------
 
@@ -295,6 +292,7 @@ void AddCoreCommands(std::vector<CommandInfo>& table) {
         { "array.resize",      3, "<object> <property> <size>",           ArrayResize,      Thread::Game },
         { "array.append",      3, "<object> <property> <value>",          ArrayAppend,      Thread::Game },
         { "action.run",        3, "<target> <handler> <class> [field=value...]", ActionRun, Thread::Game },
+        { "sound.load",        2, "<bank> <event>",                       SoundLoad,        Thread::Game },
         { "events.watch",      1, "<class> [function] [block]",                   EventsWatch,      Thread::Game },
         { "events.unwatch",    0, "[class]",                              EventsUnwatch,    Thread::Game },
         { "overlay.set",       1, "<rect|x|y|w|h|RRGGBBAA, text|x|y|scale|RRGGBBAA|font|text or image|x|y|w|h|RRGGBBAA|texture|u|v|uw|vh>...", OverlaySet, Thread::Game },

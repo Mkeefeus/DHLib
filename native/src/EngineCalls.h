@@ -21,4 +21,14 @@ bool RunConsoleCommand(const std::string& command, std::string& output);
 bool ConstructObject(const std::string& classPath, const std::string& outerPath, const std::string& name,
                      const std::string& templatePath, std::string& output);
 
+// The same, from resolved parts. The template may be null. Returns null and sets error on failure.
+UObject* NewObject(UObject* objectClass, UObject* outer, FName name, unsigned __int64 flags, UObject* objectTemplate,
+                   std::string& error);
+
+// Finds a name, adding it to the engine's name table if it is new.
+bool AddName(const std::string& text, FName& name, std::string& error);
+
+// Sets RF_RootSet, so the garbage collector never frees the object.
+bool PinObject(UObject* object, std::string& error);
+
 }  // namespace dh::engine

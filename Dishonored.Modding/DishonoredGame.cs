@@ -32,6 +32,7 @@ public sealed class DishonoredGame : IAsyncDisposable
         Notes = new Notes(bridge, Events, Inventory);
         Shop = new Shop(bridge, Events);
         PickupDisplays = new PickupDisplays(bridge);
+        Sounds = new Sounds(bridge);
         Monitor = new MissionMonitor(bridge, StoryFlags);
         Abilities = new Abilities(bridge);
         Overlay = new ScreenOverlay(bridge);
@@ -41,6 +42,9 @@ public sealed class DishonoredGame : IAsyncDisposable
 
     /// <summary>Makes pickups show another item, and shows HUD messages.</summary>
     public PickupDisplays PickupDisplays { get; }
+
+    /// <summary>Loads sounds that the current level does not have.</summary>
+    public Sounds Sounds { get; }
 
     /// <summary>Reports letters, books and audiographs being read or played.</summary>
     public Notes Notes { get; }
