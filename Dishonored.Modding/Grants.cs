@@ -108,6 +108,9 @@ public sealed class Grants
 {
     private const string DefaultKeyTweak = "pickups_twk_Keys.Objects.Key_PhysicsOn_twk";
 
+    // The charm numbers the game can still draw, with one entry for each level.
+    private const string CharmPool = "m_AvailableBoneCharmInfoIndexes";
+
     private static readonly Dictionary<Weapon, string> WeaponTweaks = new()
     {
         [Weapon.Sword] = "Twk_Inv_PlayerSpecific.Twk_Inv_SwordCorvo",
@@ -203,56 +206,105 @@ public sealed class Grants
             .ToList();
         if (missing.Count == 0) return null;
 
-        int poolSize = (await BridgeArrays.ReadElementsAsync(_bridge, GamePaths.PlayerPawn, "m_AvailableBoneCharmInfoIndexes")).Count;
+        int poolSize = (await ReadCharmPoolAsync()).Count;
         int draw = Random.Shared.Next(poolSize + missing.Count);
         return draw < missing.Count ? missing[draw] : null;
     }
 
     /// <summary>
-    /// Gives one specific bone charm, random or fixed. A random charm is also taken out of the game's pool, so the game
-    /// cannot roll it again for a charm placed in a level.
+    /// Gives one specific bone charm, random or fixed. If the player has level I and this is level II, the game upgrades
+    /// their charm, as it does with a second copy. One entry of a random charm is also taken out of the game's pool, so
+    /// the game cannot roll that copy for a charm placed in a level.
     /// </summary>
     /// <param name="charm">The charm, by the numbering described on its "Index" parameter.</param>
     /// <param name="showPopup">False gives silently. By default the pickup popup and sound follow.</param>
-    /// <returns>False if the player already had it, in which case nothing is shown.</returns>
+    /// <returns>False if the player already had it at this level or higher, in which case nothing is shown.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The level is not 1 or 2, or the charm has no level II.</exception>
+    /// <exception cref="BridgeException">A step failed, or the game did not upgrade the charm.</exception>
     public async Task<bool> GiveBoneCharmAsync(BoneCharm charm, bool showPopup = true)
     {
         if (charm.Level is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(charm), charm.Level, "charm level must be 1 or 2");
+        if (charm.Level == 2 && !charm.HasLevelTwo)
+            throw new ArgumentOutOfRangeException(nameof(charm), charm.Index, "this charm has no level 2");
+
         var owned = await Abilities.ReadCharmsAsync(_bridge);
-        if (owned.Contains(charm)) return false;
+        if (owned.Any(have => have.Index == charm.Index && have.Level >= charm.Level)) return false;
 
-        string pawn = GamePaths.PlayerPawn;
-        int slot = owned.Count;
-        var commands = new List<BridgeCommand>
-        {
-            new("array.resize", pawn, "m_WhaleBoneCharms", (slot + 1).ToString(CultureInfo.InvariantCulture)),
-            new("property.set", pawn, $"m_WhaleBoneCharms[{slot}].m_CharmInfoIndex", charm.Index.ToString(CultureInfo.InvariantCulture)),
-            new("property.set", pawn, $"m_WhaleBoneCharms[{slot}].m_Level", (charm.Level - 1).ToString(CultureInfo.InvariantCulture)),
-        };
+        if (owned.Any(have => have.Index == charm.Index)) await UpgradeBoneCharmAsync(charm);
+        else await AddBoneCharmAsync(charm, owned.Count);
 
-        if (!charm.IsFixed)
-        {
-            // The pool holds one entry per charm level still to roll. Take one entry of this charm out: shift the rest down, then shrink.
-            var pool = (await BridgeArrays.ReadElementsAsync(_bridge, pawn, "m_AvailableBoneCharmInfoIndexes"))
-                .Select(element => int.Parse(element, CultureInfo.InvariantCulture))
-                .ToList();
-            int found = pool.IndexOf(charm.Index);
-            if (found >= 0)
-            {
-                pool.RemoveAt(found);
-                for (int i = found; i < pool.Count; i++)
-                    commands.Add(new("property.set", pawn, $"m_AvailableBoneCharmInfoIndexes[{i}]", pool[i].ToString(CultureInfo.InvariantCulture)));
-                commands.Add(new("array.resize", pawn, "m_AvailableBoneCharmInfoIndexes", pool.Count.ToString(CultureInfo.InvariantCulture)));
-            }
-        }
-
-        foreach (var result in await _bridge.RunBatchAsync(commands, stopOnError: true)) result.RequireOk();
         if (showPopup)
         {
             string icon = charm.Level == 2 ? GameIcons.BoneCharmLevel2 : GameIcons.BoneCharm;
             await _displays.ShowPopupAsync("Bone Charm", icon, GameSounds.BoneCharm);
         }
         return true;
+    }
+
+    private async Task AddBoneCharmAsync(BoneCharm charm, int slot)
+    {
+        string pawn = GamePaths.PlayerPawn;
+        var commands = new List<BridgeCommand>
+        {
+            new("array.resize", pawn, "m_WhaleBoneCharms", (slot + 1).ToString(CultureInfo.InvariantCulture)),
+            new("property.set", pawn, $"m_WhaleBoneCharms[{slot}].m_CharmInfoIndex", charm.Index.ToString(CultureInfo.InvariantCulture)),
+            new("property.set", pawn, $"m_WhaleBoneCharms[{slot}].m_Level", (charm.Level - 1).ToString(CultureInfo.InvariantCulture)),
+        };
+        if (!charm.IsFixed)
+        {
+            var pool = await ReadCharmPoolAsync();
+            if (pool.Contains(charm.Index)) commands.AddRange(SetCharmPool(WithoutOne(pool, charm.Index)));
+        }
+        foreach (var result in await _bridge.RunBatchAsync(commands, stopOnError: true)) result.RequireOk();
+    }
+
+    // The game does the upgrade, because writing the level would leave an equipped charm's bonus at the old level. Its
+    // command draws from the pool, so the pool holds only this charm while the command runs, all within one frame.
+    private async Task UpgradeBoneCharmAsync(BoneCharm charm)
+    {
+        var pool = await ReadCharmPoolAsync();
+        var rest = WithoutOne(pool, charm.Index);
+        await _console.PrepareAsync();
+
+        bool restored = false, upgraded = false;
+        try
+        {
+            // This stops at an error, so the command never draws from the full pool.
+            var results = await _bridge.RunBatchAsync(
+                [.. SetCharmPool([charm.Index]), new("console.run", "givebonecharm"), .. SetCharmPool(rest)],
+                stopOnError: true);
+            restored = results.All(result => result.IsOk);
+        }
+        finally
+        {
+            // After a failure the pool may still hold only this charm, so it has to be put back here.
+            upgraded = (await Abilities.ReadCharmsAsync(_bridge)).Contains(charm);
+            if (!restored || !upgraded)
+            {
+                foreach (var result in await _bridge.RunBatchAsync([.. SetCharmPool(upgraded ? rest : pool)], stopOnError: true))
+                    result.RequireOk();
+            }
+        }
+        if (!upgraded) throw new BridgeException($"the game did not upgrade bone charm {charm.Index}");
+    }
+
+    private async Task<IReadOnlyList<int>> ReadCharmPoolAsync() =>
+        (await BridgeArrays.ReadElementsAsync(_bridge, GamePaths.PlayerPawn, CharmPool))
+            .Select(element => int.Parse(element, CultureInfo.InvariantCulture))
+            .ToList();
+
+    private static IEnumerable<BridgeCommand> SetCharmPool(IReadOnlyList<int> pool) =>
+        pool.Select((index, i) => new BridgeCommand(
+                "property.set", GamePaths.PlayerPawn, $"{CharmPool}[{i}]", index.ToString(CultureInfo.InvariantCulture)))
+            .Prepend(new BridgeCommand(
+                "array.resize", GamePaths.PlayerPawn, CharmPool, pool.Count.ToString(CultureInfo.InvariantCulture)));
+
+    // The pool without one entry of this charm, or all of it if the charm is not there.
+    private static IReadOnlyList<int> WithoutOne(IReadOnlyList<int> pool, int index)
+    {
+        var rest = pool.ToList();
+        rest.Remove(index);
+        return rest;
     }
 
     /// <summary>Gives a journal or abstract item, such as a blueprint or note.</summary>

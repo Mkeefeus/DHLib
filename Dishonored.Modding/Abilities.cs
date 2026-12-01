@@ -23,6 +23,9 @@ public readonly record struct BoneCharm(int Index, int Level = 1)
 
     /// <summary>True for a fixed charm. Those never come from the random pool.</summary>
     public bool IsFixed => Index >= FixedBase;
+
+    /// <summary>True if this charm has a level II. Only six of the random charms do.</summary>
+    public bool HasLevelTwo => Index is 2 or 5 or 6 or 7 or 8 or 18;
 }
 
 /// <summary>The player's powers, upgrades and bone charms at one moment.</summary>
