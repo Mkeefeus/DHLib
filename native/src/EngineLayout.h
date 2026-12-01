@@ -23,6 +23,10 @@ inline constexpr uintptr_t ArrayRealloc = 0x004246E0;          // realloc(ptr, o
 inline constexpr uintptr_t AkBankLoad = 0x004C7210;       // loads "<object name>.pck", then the bank, thiscall
 inline constexpr uintptr_t AkBankUnload = 0x004C7680;     // does nothing if m_AkPackageID is 0, thiscall
 inline constexpr uintptr_t AkEventUpdateId = 0x004C7840;  // sets m_akID from the object's name, thiscall
+inline constexpr uintptr_t TextureUpdateResource = 0x00565990;  // UTexture::UpdateResource, sends the pixels to the GPU, thiscall
+
+// Engine classes that are not UObjects
+inline constexpr uintptr_t TextureMipDataVtable = 0x00FF07E4;  // the bulk data inside FTexture2DMipMap
 
 // Function prologues, checked before the function is patched or called
 inline constexpr uint8_t ProcessEventPrologue[5] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF };
@@ -31,9 +35,11 @@ inline constexpr uint8_t FNameConstructorPrologue[9] = { 0x55, 0x8B, 0xEC, 0x81,
 inline constexpr uint8_t AkBankLoadPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0xB0, 0xF2, 0xF1, 0x00 };
 inline constexpr uint8_t AkBankUnloadPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x78, 0x65, 0xF1, 0x00 };
 inline constexpr uint8_t AkEventUpdateIdPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x78, 0x65, 0xF1, 0x00 };
+inline constexpr uint8_t TextureUpdateResourcePrologue[10] = { 0x56, 0x8B, 0xF1, 0x80, 0xBE, 0x14, 0x01, 0x00, 0x00, 0x1A };
 
 // Virtual function table slots
 inline constexpr int ProcessEventVtableSlot = 59;
+inline constexpr int TextureUpdateResourceVtableSlot = 77;  // offset 0x134
 inline constexpr int PickupGiveVtableSlot = 240;  // per-class "give" function of DisPickup_Base classes
 
 // Exe sections

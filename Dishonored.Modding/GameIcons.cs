@@ -2,8 +2,10 @@ namespace Dishonored.Modding;
 
 /// <summary>Names of the game's item icons, for popups.</summary>
 /// <remarks>
-/// These are all the small item icons in the game's startup package. Only <see cref="Coin"/>,
-/// <see cref="Rune"/> and <see cref="Book"/> have been tried in the game.
+/// Most of these are the small item icons in the game's startup package, which are always loaded. Of those, only
+/// <see cref="Coin"/>, <see cref="Rune"/> and <see cref="Book"/> have been tried in the game. The power icons come from
+/// the power menu, and popups load them when needed. All ten have been tried in the game. To add icons of your own, use
+/// <see cref="Icons.AddAsync"/>.
 /// </remarks>
 public static class GameIcons
 {
@@ -210,4 +212,67 @@ public static class GameIcons
 
     /// <summary>Sword upgrade.</summary>
     public const string UpgradeSwordCrossing = "Upg_SwordCrossing";
+
+    /// <summary>The Blink power.</summary>
+    public const string Blink = "Power_Blink";
+
+    /// <summary>The Dark Vision power.</summary>
+    public const string DarkVision = "Power_DarkVision";
+
+    /// <summary>The Bend Time power.</summary>
+    public const string BendTime = "Power_BendTime";
+
+    /// <summary>The Possession power.</summary>
+    public const string Possession = "Power_Possession";
+
+    /// <summary>The Devouring Swarm power.</summary>
+    public const string DevouringSwarm = "Power_DevouringSwarm";
+
+    /// <summary>The Windblast power.</summary>
+    public const string Windblast = "Power_Windblast";
+
+    /// <summary>The Vitality power.</summary>
+    public const string Vitality = "Power_Vitality";
+
+    /// <summary>The Blood Thirsty power.</summary>
+    public const string BloodThirsty = "Power_BloodThirsty";
+
+    /// <summary>The Shadow Kill power.</summary>
+    public const string ShadowKill = "Power_ShadowKill";
+
+    /// <summary>The Agility power.</summary>
+    public const string Agility = "Power_Agility";
+
+    // The textures in UI_Powers_Large.upk. The icon names are the library's own.
+    internal static readonly IReadOnlyDictionary<string, string> PowerTextures = new Dictionary<string, string>
+    {
+        [Blink] = "BlinkBig",
+        [DarkVision] = "DarkVisionBig",
+        [BendTime] = "BendTimeBig",
+        [Possession] = "PossessionBig",
+        [DevouringSwarm] = "RatSwarmBig",
+        [Windblast] = "WindblastBig",
+        [Vitality] = "VitalityBig",
+        [BloodThirsty] = "BloodThirstyBig",
+        [ShadowKill] = "ShadowKillBig",
+        [Agility] = "AgilityBig",
+    };
+
+    /// <summary>The icon of a power.</summary>
+    /// <param name="power">The power.</param>
+    /// <exception cref="ArgumentOutOfRangeException">There is no such power.</exception>
+    public static string ForPower(Power power) => power switch
+    {
+        Power.Blink => Blink,
+        Power.DarkVision => DarkVision,
+        Power.BendTime => BendTime,
+        Power.Possession => Possession,
+        Power.DevouringSwarm => DevouringSwarm,
+        Power.Windblast => Windblast,
+        Power.Vitality => Vitality,
+        Power.BloodThirsty => BloodThirsty,
+        Power.ShadowKill => ShadowKill,
+        Power.Agility => Agility,
+        _ => throw new ArgumentOutOfRangeException(nameof(power), power, null),
+    };
 }

@@ -1,4 +1,7 @@
 // Handlers for the stable commands. Documented in docs/protocol.md.
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
 #include <cstdlib>
 
 #include "Arrays.h"
@@ -14,6 +17,7 @@
 #include "Reflection.h"
 #include "SelfTest.h"
 #include "Sounds.h"
+#include "Textures.h"
 #include "Values.h"
 
 namespace dh {
@@ -51,6 +55,18 @@ bool SystemSelfTest(const Args&, std::string& output) { return selftest::Run(out
 
 bool SystemCommands(const Args&, std::string& output) {
     for (const CommandInfo& info : AllCommands()) output += std::string(info.name) + " " + info.usage + "\n";
+    return true;
+}
+
+// Where the game is installed, so a client can read its files.
+bool SystemExecutable(const Args&, std::string& output) {
+    wchar_t path[1024];
+    DWORD length = GetModuleFileNameW(nullptr, path, ARRAYSIZE(path));
+    if (length == 0 || length == ARRAYSIZE(path)) {
+        output = "could not read the game's path";
+        return false;
+    }
+    output = values::Narrow(path, static_cast<int>(length));
     return true;
 }
 
@@ -202,6 +218,12 @@ bool ActionRun(const Args& args, std::string& output) {
 
 bool SoundLoad(const Args& args, std::string& output) { return sounds::Load(args[0], args[1], output); }
 
+// ----- textures -----------------------------------------------------------------------------------------------------
+
+bool TextureCreate(const Args& args, std::string& output) {
+    return textures::Create(args[0], std::atoi(args[1].c_str()), std::atoi(args[2].c_str()), args[3], output);
+}
+
 // ----- events -------------------------------------------------------------------------------------------------------
 
 bool EventsWatch(const Args& args, std::string& output) {
@@ -280,6 +302,7 @@ void AddCoreCommands(std::vector<CommandInfo>& table) {
         { "system.status",     0, "",                                     SystemStatus,     Thread::Any },
         { "system.selftest",   0, "",                                     SystemSelfTest,   Thread::Game },
         { "system.commands",   0, "",                                     SystemCommands,   Thread::Any },
+        { "system.executable", 0, "",                                     SystemExecutable, Thread::Any },
         { "system.unload",     0, "",                                     SystemUnload,     Thread::Game },
         { "console.run",       1, "<command>",                            ConsoleRun,       Thread::Game },
         { "object.find",       1, "<name|*> [class] [limit]",             ObjectFind,       Thread::Game },
@@ -293,6 +316,7 @@ void AddCoreCommands(std::vector<CommandInfo>& table) {
         { "array.append",      3, "<object> <property> <value>",          ArrayAppend,      Thread::Game },
         { "action.run",        3, "<target> <handler> <class> [field=value...]", ActionRun, Thread::Game },
         { "sound.load",        2, "<bank> <event>",                       SoundLoad,        Thread::Game },
+        { "texture.create",    4, "<package.name> <width> <height> <hex pixels>", TextureCreate, Thread::Game },
         { "events.watch",      1, "<class> [function] [block]",                   EventsWatch,      Thread::Game },
         { "events.unwatch",    0, "[class]",                              EventsUnwatch,    Thread::Game },
         { "overlay.set",       1, "<rect|x|y|w|h|RRGGBBAA, text|x|y|scale|RRGGBBAA|font|text or image|x|y|w|h|RRGGBBAA|texture|u|v|uw|vh>...", OverlaySet, Thread::Game },

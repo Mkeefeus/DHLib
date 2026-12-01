@@ -31,7 +31,8 @@ public sealed class DishonoredGame : IAsyncDisposable
         Notes = new Notes(bridge, Events, Inventory);
         Shop = new Shop(bridge, Events);
         Sounds = new Sounds(bridge);
-        PickupDisplays = new PickupDisplays(bridge, Sounds);
+        Icons = new Icons(bridge);
+        PickupDisplays = new PickupDisplays(bridge, Sounds, Icons);
         Grants = new Grants(bridge, console, PickupDisplays);
         Monitor = new MissionMonitor(bridge, StoryFlags);
         Abilities = new Abilities(bridge);
@@ -45,6 +46,9 @@ public sealed class DishonoredGame : IAsyncDisposable
 
     /// <summary>Loads sounds that the current level does not have.</summary>
     public Sounds Sounds { get; }
+
+    /// <summary>Adds icons for popups.</summary>
+    public Icons Icons { get; }
 
     /// <summary>Reports letters, books and audiographs being read or played.</summary>
     public Notes Notes { get; }

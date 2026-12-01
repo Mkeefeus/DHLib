@@ -232,6 +232,20 @@ Only the rune sound has been loaded into a level without it: in Coldridge Prison
 `ShowPopupAsync`. After `LoadAsync` it also played in the Hound Pits Pub and back in the prison. Loading other missing
 sounds, and other levels, have not been tried.
 
+To use your own image as an icon, add it from a PNG file once per game session. It is scaled to 96×96 and kept until the
+game quits, and no game files are changed:
+
+```csharp
+await game.Icons.AddAsync("MyMod_Star", await File.ReadAllBytesAsync("star.png"));
+await game.PickupDisplays.ShowPopupAsync("Received Mario's Power Star", "MyMod_Star");
+```
+
+The icons of the ten powers, such as `GameIcons.Blink` or `GameIcons.ForPower(power)`, come from the power menu. A popup
+reads the one it needs from the installed game and adds it the same way.
+
+A custom icon and all ten power icons showed correctly in the game. Their textures were still in memory after one level
+load. How they look after a load has only been checked for a custom icon made the same way during research.
+
 ## Building your own detectors
 
 The library reports raw observations. Rules about what counts as a check belong to the caller:
@@ -262,6 +276,7 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.Input` | Takes keys from the game for menus, and reads the mouse |
 | `game.Monitor` | Mission completions, story flags turning on, and a tick with the flags, map and end screen |
 | `game.PickupDisplays` | Show another item on a pickup, adjust Found totals, show HUD messages |
+| `game.Icons` | Add your own icons, and load the power icons |
 | `game.Sounds` | Load sounds that the current level does not have |
 | `game.Events` | Pushed events, such as pickups collected |
 | `game.Shop` | Read and change shop entries, make stand-ins and display items, read or remove what a purchase gave |

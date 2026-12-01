@@ -67,6 +67,7 @@ Arguments in `[brackets]` are optional. `system.commands` lists what the connect
 | `system.status` | | Startup self-test report |
 | `system.selftest` | | Runs the layout self-test again |
 | `system.commands` | | Every command with its usage |
+| `system.executable` | | The full path of the game's exe |
 | `system.unload` | | Removes all hooks and unloads the bridge |
 | `console.run` | `command` | Runs a console command and returns its output |
 | `object.find` | `nameOrStar [class] [limit]` | `Class Path` lines |
@@ -80,6 +81,7 @@ Arguments in `[brackets]` are optional. `system.commands` lists what the connect
 | `array.append` | `object property value` | New array |
 | `action.run` | `target handler class [field=value...]` | Creates an action, fills it and passes it to the handler in one step. `name[]=n` resizes an array field |
 | `sound.load` | `bank event` | Makes a sound event playable. Creates the event and its bank if they are missing, loads the bank from its `.pck` file unless it is already loaded, and pins both until the game quits. Both paths are `Package.Name`. Returns what was created and loaded |
+| `texture.create` | `package.name width height hexPixels` | Creates a texture and pins it until the game quits. The pixels are hex text, 4 bytes each (blue, green, red, alpha) from the top row. Returns `created`, or `found` if the texture exists, which is left as it is |
 | `events.watch` | `class [function] [block]` | Pushes matching script events to all clients. With `block`, the game skips the call and the event's detail is `blocked` |
 | `events.unwatch` | `[class]` | Stops one watch, or all of them |
 | `overlay.set` | `element...` | Replaces what the bridge draws each frame. `rect\|x\|y\|w\|h\|RRGGBBAA` `text\|x\|y\|scale\|RRGGBBAA\|font\|text` or `image\|x\|y\|w\|h\|RRGGBBAA\|texture\|u\|v\|uWidth\|vHeight` (texture coordinates are fractions). Positions are fractions of the screen; text scale 1 is the font's size at 1080p; font is an object path or `-` |

@@ -39,6 +39,7 @@ public sealed class PickupDisplays
 
     private readonly BridgeClient _bridge;
     private readonly Sounds _sounds;
+    private readonly Icons _icons;
     private readonly SemaphoreSlim _lock = new(1, 1);
     private readonly Dictionary<(string Name, string? Icon, string Sound), DisplayKit> _kits = [];
     private readonly Dictionary<(string Tweak, string Name), string> _clones = [];
@@ -46,17 +47,23 @@ public sealed class PickupDisplays
     private readonly Dictionary<PickupId, (string Field, string Original)> _replaced = [];
     private bool _hooked;
 
-    internal PickupDisplays(BridgeClient bridge, Sounds sounds)
+    internal PickupDisplays(BridgeClient bridge, Sounds sounds, Icons icons)
     {
         _bridge = bridge;
         _sounds = sounds;
+        _icons = icons;
     }
 
     /// <summary>Makes the pickup's next collection show this item and grant nothing.</summary>
     /// <param name="pickup">The pickup. Its level must be loaded.</param>
     /// <param name="displayName">The name to show.</param>
-    /// <param name="icon">An icon name, such as one from <see cref="GameIcons"/>. Null keeps the coin icon.</param>
+    /// <param name="icon">
+    /// An icon name, such as one from <see cref="GameIcons"/> or added with <see cref="Icons.AddAsync"/>. Null keeps the
+    /// coin icon.
+    /// </param>
     /// <exception cref="BridgeException">The pickup is not loaded, or a step failed.</exception>
+    /// <exception cref="IOException">The game's file with the power icons could not be opened.</exception>
+    /// <exception cref="InvalidDataException">The game's file with the power icons could not be read.</exception>
     public async Task ShowAsync(PickupId pickup, string displayName, string? icon = null)
     {
         await _lock.WaitAsync();
@@ -109,17 +116,25 @@ public sealed class PickupDisplays
     /// given to raise the popup and removed again.
     /// </summary>
     /// <param name="text">The name to show.</param>
-    /// <param name="icon">An icon name, such as one from <see cref="GameIcons"/>. Null shows the coin icon.</param>
+    /// <param name="icon">
+    /// An icon name, such as one from <see cref="GameIcons"/> or added with <see cref="Icons.AddAsync"/>. Null shows the
+    /// coin icon.
+    /// </param>
     /// <param name="sound">
     /// The path of a sound event, such as one from <see cref="GameSounds"/>. Null plays the ammo pickup sound. Any other
     /// sound than those in <see cref="GameSounds"/> must already be loaded.
     /// </param>
     /// <remarks>
     /// A sound from <see cref="GameSounds"/> is loaded first if the game does not have it, and is then kept until the game
-    /// quits, as with <see cref="Sounds.LoadAsync(string)"/>. Each new combination of text, icon and sound also keeps a set
-    /// of display objects for the rest of the game session.
+    /// quits, as with <see cref="Sounds.LoadAsync(string)"/>. Power icons are loaded and kept the same way, as with
+    /// <see cref="Icons.LoadAsync"/>. Each new combination of text, icon and sound also keeps a set of display objects for
+    /// the rest of the game session.
     /// </remarks>
-    /// <exception cref="BridgeException">A step failed, or the bridge is too old to load sounds.</exception>
+    /// <exception cref="BridgeException">
+    /// A step failed, or the bridge is too old to load sounds or create textures.
+    /// </exception>
+    /// <exception cref="IOException">The game's file with the power icons could not be opened.</exception>
+    /// <exception cref="InvalidDataException">The game's file with the power icons could not be read.</exception>
     public async Task ShowPopupAsync(string text, string? icon = null, string? sound = null)
     {
         await _lock.WaitAsync();
@@ -188,6 +203,7 @@ public sealed class PickupDisplays
     private async Task<DisplayKit> GetKitAsync(string name, string? icon, string sound)
     {
         if (_kits.TryGetValue((name, icon, sound), out var kit)) return kit;
+        if (icon is not null) await _icons.LoadAsync(icon);
 
         string item = await CreatePinnedAsync("DishonoredGame.DisAbstractItem", CoinItem);
         string tweak = await CreatePinnedAsync("DishonoredGame.DisTweaks_AbstractItemPickup");
