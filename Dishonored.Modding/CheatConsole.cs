@@ -17,13 +17,19 @@ internal sealed class CheatConsole(BridgeClient bridge)
     }
 
     /// <summary>Creates the cheat manager if it is missing. Call this before a batch that uses <c>console.run</c>.</summary>
-    public async Task PrepareAsync()
+    /// <returns>
+    /// A check to put before <c>console.run</c> in a batch that stops on errors. It fails if a load has removed the cheat
+    /// manager since this call. Without it, the console command would do nothing and still report success.
+    /// </returns>
+    public async Task<BridgeCommand> PrepareAsync()
     {
         string manager = (await bridge.RunAsync("property.get", Controller, "CheatManager")).RequireOk();
         if (manager == "None")
         {
             string created = (await bridge.RunAsync("object.construct", "DishonoredGame.DishonoredCheatManager", Controller)).RequireOk();
-            (await bridge.RunAsync("property.set", Controller, "CheatManager", created[(created.IndexOf(' ') + 1)..])).RequireOk();
+            string path = created[(created.IndexOf(' ') + 1)..];
+            manager = (await bridge.RunAsync("property.set", Controller, "CheatManager", path)).RequireOk();
         }
+        return new BridgeCommand("property.expect", Controller, "CheatManager", manager);
     }
 }

@@ -89,6 +89,8 @@ public sealed partial class StoryFlags
             throw new BridgeException($"could not verify {flagSet}.{flag}: entry {entry.Index} now reads {after}");
     }
 
+    internal static bool IsGameFlagSet(string flagSet) => Catalog.Value.HasSet(flagSet);
+
     private async Task<StoryFlagEntry?> FindAsync(string flagSet, string flag) =>
         (await ReadAllAsync()).FirstOrDefault(entry => entry.FlagSet == flagSet && entry.Flag == flag);
 
@@ -129,6 +131,7 @@ public sealed partial class StoryFlags
         ];
 
         private readonly HashSet<(string Set, string Flag)> _known = [];
+        private readonly HashSet<string> _sets = new(StringComparer.OrdinalIgnoreCase);  // the engine ignores case in names
         private readonly Dictionary<(string Set, string Flag), string> _setters = [];
 
         public static FlagCatalog Load()
@@ -146,6 +149,7 @@ public sealed partial class StoryFlags
                 var guid = new FlagGuid(ParseInt(f[3]), ParseInt(f[4]), ParseInt(f[5]), ParseInt(f[6]));
                 catalog._names[(f[0], guid)] = f[1];
                 catalog._known.Add((f[0], f[1]));
+                catalog._sets.Add(f[0]);
             }
 
             using Stream owners = Assembly.GetExecutingAssembly().GetManifestResourceStream("Dishonored.Modding.story_flag_missions.csv")
@@ -160,6 +164,8 @@ public sealed partial class StoryFlags
             }
             return catalog;
         }
+
+        public bool HasSet(string flagSet) => _sets.Contains(flagSet);
 
         public bool Contains(string flagSet, string flag) => _known.Contains((flagSet, flag));
 

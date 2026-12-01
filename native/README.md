@@ -37,6 +37,7 @@ The smoke test unloads the bridge at the end.
 | `Values` | Converting property values to and from text |
 | `Arrays` | Resizing and appending to engine arrays |
 | `Allocator` | The engine's memory allocators |
+| `SaveMarkers` | Finding, checking and changing markers in the player's story flags |
 | `EngineCalls` | Calling script functions, console commands, constructing and pinning objects, adding names |
 | `Sounds` | Loading sound banks and events the current level does not have |
 | `Textures` | Creating textures while the game runs |

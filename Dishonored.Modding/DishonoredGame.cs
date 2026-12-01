@@ -26,6 +26,7 @@ public sealed class DishonoredGame : IAsyncDisposable
         Missions = new Missions(bridge, StoryFlags, Dialogue, Objectives, LevelStates);
         Player = new Player(bridge, console);
         Saves = new Saves(bridge);
+        SaveMarkers = new SaveMarkers(bridge);
         Sequences = new Sequences(bridge);
         Events = new GameEvents(bridge);
         Notes = new Notes(bridge, Events, Inventory);
@@ -82,6 +83,9 @@ public sealed class DishonoredGame : IAsyncDisposable
 
     /// <summary>Saves and loads numbered save slots.</summary>
     public Saves Saves { get; }
+
+    /// <summary>Markers that the game keeps in its saves.</summary>
+    public SaveMarkers SaveMarkers { get; }
 
     /// <summary>Fires nodes of the game's own Kismet sequences.</summary>
     public Sequences Sequences { get; }

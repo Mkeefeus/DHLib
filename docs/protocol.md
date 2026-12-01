@@ -76,10 +76,14 @@ Arguments in `[brackets]` are optional. `system.commands` lists what the connect
 | `object.pin` | `object` | Keeps an object from being garbage collected |
 | `property.get` | `object property` | Value. The property may be `a[3].b` |
 | `property.set` | `object property value` | New value |
+| `property.expect` | `object property value` | Value. Fails unless it matches the text `property.get` returns. In a stop-on-error batch, the commands after it then do not run. Arrays only compare their size and first 200 elements |
 | `function.call` | `object function [args...]` | Out and return values |
 | `array.resize` | `object property size` | New array |
 | `array.append` | `object property value` | New array |
 | `action.run` | `target handler class [field=value...]` | Creates an action, fills it and passes it to the handler in one step. `name[]=n` resizes an array field |
+| `marker.get` | `player name` | The ID of a marker in the player's story flags, as 32 hex digits, or `none`. `name` is `Package.Set`. All three marker commands fail if the name has more than one entry |
+| `marker.expect` | `player name id` | The ID. Fails with `changed: ` and the current ID if it is different. With the ID `none`, it also checks that `marker.set` can add the marker, which adds its name to the engine's name table |
+| `marker.set` | `player name id` | Changes the ID, and adds the marker if it is missing. The bridge does not check whether the game uses the name |
 | `sound.load` | `bank event` | Makes a sound event playable. Creates the event and its bank if they are missing, loads the bank from its `.pck` file unless it is already loaded, and pins both until the game quits. Both paths are `Package.Name`. Returns what was created and loaded |
 | `texture.create` | `package.name width height hexPixels` | Creates a texture and pins it until the game quits. The pixels are hex text, 4 bytes each (blue, green, red, alpha) from the top row. Returns `created`, or `found` if the texture exists, which is left as it is |
 | `events.watch` | `class [function] [block]` | Pushes matching script events to all clients. With `block`, the game skips the call and the event's detail is `blocked` |

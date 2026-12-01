@@ -116,9 +116,42 @@ Coins, runes, ammo, elixirs, bone charms and keys show the pickup popup with the
 `showPopup: false` to give them silently, such as when restoring an inventory or showing your own popup. Of these
 popups, only the coin and rune combinations have been seen in the game, and not yet through these calls.
 
-- A save load rolls back grants, so the caller must keep its own record and top up after each load.
+- A save load rolls back grants, so the caller must keep its own record and top up after each load. [Save markers](#save-markers) help with this.
 - Abstract items stack: giving a blueprint twice leaves a quantity of 2, so grant one-time items only once.
 - While `Inventory.HasBackupAsync()` is true, hold coins, ammo, elixirs, keys and items. The game's restore overwrites them.
+
+## Save markers
+
+A save marker is an ID that the game keeps in its saves. Loading a save brings back the ID it was saved with, so a mod can
+use it to look up which items that save already has.
+
+```csharp
+SaveMarker marker = game.SaveMarkers.Get("SF_MyMod");   // a name only your mod uses
+Guid? current = await marker.ReadAsync();               // null if there is no marker
+Guid next = Guid.NewGuid();
+
+await game.Grants.GiveCoinsAsync(50, marker: marker.Change(current, next));
+// or, without a grant:
+await marker.ChangeAsync(current, next);
+```
+
+- A grant with a marker checks the marker, gives the item and changes the marker, all in one frame.
+- If the marker does not have the expected ID, usually because a save was loaded, nothing is given and the call throws
+  `SaveMarkerChangedException`.
+- After any other exception, read the marker before retrying. The new ID means the grant ran. The old ID usually means it
+  did not, but a call that failed partway can give the item without changing the marker.
+- `GiveBoneCharmAsync` does not check or change the marker when it returns false.
+- A change only reaches a save file when the game next saves. What an ID means is up to the mod.
+
+Tried in the game, in one hub map: adding and changing a marker, on its own and with coins, a rune, ammo, and a new and an
+upgraded bone charm. Nothing was given and the marker stayed the same when the marker had another ID (tried with coins, a
+rune, and a new and an upgraded bone charm), when an item did not exist, and when the cheat manager was missing. The other
+grants have not been tried with a marker. Neither has putting the charm pool back after a failed upgrade.
+
+Markers made with these calls have not been saved yet. A marker written to the same story flag entry, one field at a time,
+was kept by manual saves, through loading older and newer saves, and through a game restart (in the hub). Autosaves,
+quicksaves, travel, replays, the missions that take the player's gear, the Outsider dream and new games have not been
+tried.
 
 ## Events and chaos
 
@@ -270,6 +303,7 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.Missions` | Reset and start Missions 0 to 8, optional intro skips, the Prison HUD |
 | `game.Player` | The map, the player's placement and control, and teleporting |
 | `game.Saves` | Save to and load numbered slots |
+| `game.SaveMarkers` | Read and change IDs that the game keeps in its saves |
 | `game.Sequences` | Fire nodes of the game's Kismet scripts |
 | `game.Menu` | A list menu drawn over the game: `ShowAsync(rows)` returns the chosen key. Opening it is the caller's job |
 | `game.Overlay` | Draws panels, text and images over the game |

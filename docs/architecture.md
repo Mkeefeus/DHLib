@@ -41,6 +41,7 @@ Code that has to run synchronously on the game thread, or inside an engine call:
 - the per-frame hook that runs queued commands;
 - the `ProcessEvent` hook that observes script events;
 - the pickup redirect, which must decide during a pickup whether to grant the item;
+- save markers, which must find a story flag entry by name and read, check or change it in one step;
 - memory layout, reflection and engine allocator calls.
 
 ## Threads inside the bridge

@@ -15,6 +15,7 @@
 #include "Overlay.h"
 #include "PickupRedirect.h"
 #include "Reflection.h"
+#include "SaveMarkers.h"
 #include "SelfTest.h"
 #include "Sounds.h"
 #include "Textures.h"
@@ -152,6 +153,19 @@ bool PropertySet(const Args& args, std::string& output) {
     return true;
 }
 
+// In a stop-on-error batch, this skips the commands after it unless the value is still what the client read.
+bool PropertyExpect(const Args& args, std::string& output) {
+    ResolvedProperty property;
+    if (!RequireProperty(args, property, output)) return false;
+    std::string value = values::Format(property.info, property.address);
+    if (value == args[2]) {
+        output = value;
+        return true;
+    }
+    output = args[1] + " is " + value + ", not " + args[2];
+    return false;
+}
+
 bool FunctionCall(const Args& args, std::string& output) {
     UObject* object = RequireObject(args[0], output);
     if (!object) return false;
@@ -212,6 +226,23 @@ bool ActionRun(const Args& args, std::string& output) {
         }
     }
     return engine::CallFunction(target, args[1], { objects::PathName(action) }, output);
+}
+
+// ----- save markers -------------------------------------------------------------------------------------------------
+
+bool MarkerGet(const Args& args, std::string& output) {
+    UObject* player = RequireObject(args[0], output);
+    return player && markers::Get(player, args[1], output);
+}
+
+bool MarkerExpect(const Args& args, std::string& output) {
+    UObject* player = RequireObject(args[0], output);
+    return player && markers::Expect(player, args[1], args[2], output);
+}
+
+bool MarkerSet(const Args& args, std::string& output) {
+    UObject* player = RequireObject(args[0], output);
+    return player && markers::Set(player, args[1], args[2], output);
 }
 
 // ----- sounds -------------------------------------------------------------------------------------------------------
@@ -311,10 +342,14 @@ void AddCoreCommands(std::vector<CommandInfo>& table) {
         { "object.pin",        1, "<object>",                             ObjectPin,        Thread::Game },
         { "property.get",      2, "<object> <property>",                  PropertyGet,      Thread::Game },
         { "property.set",      3, "<object> <property> <value>",          PropertySet,      Thread::Game },
+        { "property.expect",   3, "<object> <property> <value>",          PropertyExpect,   Thread::Game },
         { "function.call",     2, "<object> <function> [args...]",        FunctionCall,     Thread::Game },
         { "array.resize",      3, "<object> <property> <size>",           ArrayResize,      Thread::Game },
         { "array.append",      3, "<object> <property> <value>",          ArrayAppend,      Thread::Game },
         { "action.run",        3, "<target> <handler> <class> [field=value...]", ActionRun, Thread::Game },
+        { "marker.get",        2, "<player> <name>",                      MarkerGet,        Thread::Game },
+        { "marker.expect",     3, "<player> <name> <id|none>",            MarkerExpect,     Thread::Game },
+        { "marker.set",        3, "<player> <name> <id>",                 MarkerSet,        Thread::Game },
         { "sound.load",        2, "<bank> <event>",                       SoundLoad,        Thread::Game },
         { "texture.create",    4, "<package.name> <width> <height> <hex pixels>", TextureCreate, Thread::Game },
         { "events.watch",      1, "<class> [function] [block]",                   EventsWatch,      Thread::Game },

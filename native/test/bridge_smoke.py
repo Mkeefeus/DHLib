@@ -140,6 +140,10 @@ def main() -> int:
     check(status == OK and value in ("True", "False"), f"property.get bool = {value}", value)
     status, written = bridge.run("property.set", controller, "bGodMode", value)
     check(status == OK and written == value, "property.set writes the same value back", written)
+    check(bridge.run("property.expect", controller, "bGodMode", value) == (OK, value), "property.expect matches")
+    other = "False" if value == "True" else "True"
+    results = bridge.batch([["property.expect", controller, "bGodMode", other], ["system.ping"]], stop_on_error=True)
+    check([r[0] for r in results] == [FAILED, SKIPPED], "a failed property.expect stops the batch", results)
     check(bridge.run("property.get", controller, "NoSuchProperty")[0] == FAILED, "unknown property fails")
     check(bridge.run("no.such.command")[0] == FAILED, "unknown command fails")
     check(bridge.run("property.get")[0] == FAILED, "missing arguments fail")
