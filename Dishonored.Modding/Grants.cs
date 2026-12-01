@@ -101,8 +101,10 @@ public enum Power
 /// <para>Coins, runes, ammo, elixirs, bone charms and keys show the pickup popup with their icon and sound, unless
 /// <c>showPopup</c> is false. If the popup fails, the call throws, but the item has already been given. The other calls
 /// show nothing of their own.</para>
-/// <para>While <see cref="Inventory.HasBackupAsync"/> is true, the game holds the player's real gear and will overwrite the
-/// current inventory when it restores it. Hold coins, ammo, elixirs, keys and items until then.</para>
+/// <para>While <see cref="Inventory.HasBackupAsync"/> or <see cref="Inventory.HasUpgradeBackupAsync"/> is true, the game
+/// may replace or add to what the player has when it restores the backup. Which one it does for each kind of item is not
+/// confirmed, so hold coins, runes, ammo, elixirs, keys, items, weapons and upgrades until both are false. This does not
+/// cover the Prison, whose script takes weapons and changes ammo without making a gear backup.</para>
 /// <para>Every call can also change a <see cref="SaveMarker"/>. In one frame, it checks that the marker still has the
 /// expected ID, gives the item, and then changes the marker. If the marker has another ID, nothing is given and the call
 /// throws <see cref="SaveMarkerChangedException"/>. After any other exception, read the marker before retrying. The new ID

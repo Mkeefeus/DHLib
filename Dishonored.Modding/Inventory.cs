@@ -31,8 +31,10 @@ public sealed record PlayerInventory(
 
 /// <summary>Reads and sets the player's inventory, and uses the game's own gear backup.</summary>
 /// <remarks>
-/// Mission 6 and the Outsider dream take the player's gear with the game's "backup and clear" action. The backup holds
-/// weapons, ammo, elixirs, keys, coins, runes and notes, and the matching restore action brings them all back.
+/// Mission 6 and the Outsider dream take the player's gear and keep a backup of it. The backup can hold weapons, ammo,
+/// elixirs, keys, coins, runes and notes, but not every script takes all of them: the dream left the player's coins alone.
+/// Upgrades have a separate backup, see <see cref="HasUpgradeBackupAsync"/>. The Prison's script takes weapons and changes
+/// ammo without making a gear backup.
 /// </remarks>
 public sealed partial class Inventory
 {
@@ -118,11 +120,22 @@ public sealed partial class Inventory
         return (missing, target.Keys.Except(current.Keys).ToList());
     }
 
-    /// <summary>True if the game is holding a backup of the player's gear.</summary>
+    /// <summary>
+    /// True if the game is holding a backup of the player's gear. This does not cover upgrades, see
+    /// <see cref="HasUpgradeBackupAsync"/>.
+    /// </summary>
     public async Task<bool> HasBackupAsync() =>
         (await _bridge.RunAsync("property.get", Component, "m_bBackupIsValid")).RequireOk() == "True";
 
-    /// <summary>Gives the player back everything in the game's backup, using the game's own restore action.</summary>
+    /// <summary>
+    /// True if the game is holding a backup of the player's upgrades. The Outsider dream makes one as well as the gear
+    /// backup. Whether <see cref="BackupAndClearAsync"/> and <see cref="RestoreFromBackupAsync"/> affect it has not been
+    /// checked.
+    /// </summary>
+    public async Task<bool> HasUpgradeBackupAsync() =>
+        (await _bridge.RunAsync("property.get", GamePaths.PlayerPawn, "m_bIsUpgradeBackupValid")).RequireOk() == "True";
+
+    /// <summary>Gives the player back everything in the game's gear backup, using the game's own restore action.</summary>
     /// <returns>True if a backup was restored, false if there was none.</returns>
     /// <exception cref="BridgeException">The restore did not finish.</exception>
     public async Task<bool> RestoreFromBackupAsync()

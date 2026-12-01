@@ -88,7 +88,11 @@ bridge calls. Only fire Kismet nodes that lead nowhere dangerous: a level change
 PlayerInventory carried = await game.Inventory.ReadAsync();
 Console.WriteLine($"{carried.Coins} coins, {carried.Runes} runes");
 
-// The game's own gear backup, as Mission 6 uses it:
+// The game's own backups. Upgrades have a separate one:
+bool gearHeld = await game.Inventory.HasBackupAsync();
+bool upgradesHeld = await game.Inventory.HasUpgradeBackupAsync();
+
+// Make and restore the gear backup, as Mission 6 does:
 await game.Inventory.BackupAndClearAsync();
 bool restored = await game.Inventory.RestoreFromBackupAsync();
 
@@ -118,7 +122,10 @@ popups, only the coin and rune combinations have been seen in the game, and not 
 
 - A save load rolls back grants, so the caller must keep its own record and top up after each load. [Save markers](#save-markers) help with this.
 - Abstract items stack: giving a blueprint twice leaves a quantity of 2, so grant one-time items only once.
-- While `Inventory.HasBackupAsync()` is true, hold coins, ammo, elixirs, keys and items. The game's restore overwrites them.
+- While `Inventory.HasBackupAsync()` or `Inventory.HasUpgradeBackupAsync()` is true, hold coins, runes, ammo, elixirs, keys,
+  items, weapons and upgrades. The game's restore may replace or add to them. Which one it does for each kind is not
+  confirmed, and giving items while a backup is held has not been tried. `HasUpgradeBackupAsync` has only been tried after
+  the Outsider dream, where it returned false. During the dream, a raw read of the same flag was true.
 
 ## Save markers
 
@@ -145,12 +152,34 @@ await marker.ChangeAsync(current, next);
 
 Tried in the game, in one hub map: adding and changing a marker, on its own and with coins, a rune, ammo, and a new and an
 upgraded bone charm. Nothing was given and the marker stayed the same when the marker had another ID (tried with coins, a
-rune, and a new and an upgraded bone charm), when an item did not exist, and when the cheat manager was missing. The other
-grants have not been tried with a marker. Neither has putting the charm pool back after a failed upgrade.
+rune, and a new and an upgraded bone charm), when an item did not exist, and when the cheat manager was missing. An
+elixir, a power and an upgrade have also been given with a marker, in the opening (below). The other grants have not been
+tried with a marker. Neither has putting the charm pool back after a failed upgrade.
 
-Markers made with these calls have not been saved yet. A marker written to the same story flag entry, one field at a time,
-was kept by manual saves, through loading older and newer saves, and through a game restart (in the hub). Autosaves,
-quicksaves, travel, replays, the missions that take the player's gear, the Outsider dream and new games have not been
+A marker added with `ChangeAsync` was kept by a quicksave, by travel from the hub to Mission 1 and by the autosave on
+arrival. Both saves brought it back after a save without it was loaded. An earlier test wrote the same story flag entry
+one field at a time. Manual saves kept that marker, including after a game restart.
+
+A new game started with no marker, even after playing with one. A marker added in the opening was kept on arrival in the
+prison. Replaying the prison or Mission 1 from the game's main menu brought back the marker that run started with.
+
+Coins, runes, bolts, a health elixir, a bone charm, a passive power (Vitality) and an upgrade (Silent Running) were also
+given in the opening, each with a marker change. They were all still there in the prison, and after replaying it from the
+main menu. This only checked that the player had them, not that they work. Weapons and other ammo have not been tried in
+the opening. The prison's script removes the sword, crossbow and pistol and changes ammo without making a gear backup, so
+`Inventory.HasBackupAsync()` does not show this.
+
+In the same run, the marker, charm, power and upgrade were also there at the end of the sewers, on arrival in the first hub
+and after the Outsider dream. The dream left the marker, charm, power and coins alone. It moved weapons, ammo, health
+elixirs and runes into the gear backup, and upgrades into their own backup. After waking, all of them were back and both
+backups were empty. Runes went from 3 before the dream to 4 after it, which fits the restore adding to the rune picked up
+in the dream, but this is not confirmed. The new autosaves during and after the dream had the marker, but have not been
+loaded.
+
+After a death, the game loads an earlier save, which may not have the latest marker or items. Read the marker again after
+every load.
+
+Other trips and replays (including `Missions.StartAsync`), and Mission 6, where the player loses their gear, have not been
 tried.
 
 ## Events and chaos
