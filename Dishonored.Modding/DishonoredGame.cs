@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
 using Dishonored.Modding.Bridge;
 
 namespace Dishonored.Modding;
@@ -7,7 +9,7 @@ namespace Dishonored.Modding;
 /// The library gives access to the game: things to call once (start a mission, move the player, give an item, save) and
 /// things to observe. Nothing in it runs a rule by itself or changes how the game behaves; that is the mod's job.
 /// </remarks>
-public sealed class DishonoredGame : IAsyncDisposable
+public sealed partial class DishonoredGame : IAsyncDisposable
 {
     /// <summary>The game build this library supports.</summary>
     public const string SupportedBuild = "8335061";
@@ -132,6 +134,32 @@ public sealed class DishonoredGame : IAsyncDisposable
         }
         return new DishonoredGame(bridge);
     }
+
+    /// <summary>
+    /// True if the game is drawing frames, so commands that run in the game can work now. False on screens that block the
+    /// game thread, such as "Press any key" after a load, where every game command would wait and then time out.
+    /// </summary>
+    /// <remarks>This only asks the bridge's pipe thread, so it never waits for the game. It takes about a quarter second.</remarks>
+    /// <param name="cancellation">Cancels the check.</param>
+    public async Task<bool> IsDrawingFramesAsync(CancellationToken cancellation = default)
+    {
+        long before = await ReadFrameCountAsync();
+        await Task.Delay(FrameCheckDelay, cancellation);
+        return await ReadFrameCountAsync() > before;
+    }
+
+    private static readonly TimeSpan FrameCheckDelay = TimeSpan.FromMilliseconds(250);
+
+    private async Task<long> ReadFrameCountAsync()
+    {
+        string pong = (await Bridge.RunAsync("system.ping")).RequireOk();
+        Match frames = FramesPattern().Match(pong);
+        if (!frames.Success) throw new BridgeException($"no frame count in the ping reply: {pong}");
+        return long.Parse(frames.Groups[1].Value, CultureInfo.InvariantCulture);
+    }
+
+    [GeneratedRegex(@"frames=(\d+)")]
+    private static partial Regex FramesPattern();
 
     /// <summary>Closes the connection. The game keeps running.</summary>
     public async ValueTask DisposeAsync()

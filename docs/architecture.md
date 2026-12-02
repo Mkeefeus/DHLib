@@ -83,3 +83,6 @@ Raw memory commands such as `debug.poke` must never ship in a release build.
 - The pipe rejects remote clients. Unlike a localhost socket, a web page cannot reach it.
 - Commands do not run on screens where the game does not render a frame through the hook, such as "Press any key".
   They return `TimedOut`. A timed-out batch may have partly run, so callers must re-check state before retrying.
+  A timed-out batch is taken off the queue and cancelled, so its remaining commands never run later, after the screen
+  closes. `system.ping` answers on the pipe thread with the frame count, so `DishonoredGame.IsDrawingFramesAsync` can
+  tell that screen apart without waiting for a timeout (tested: False for the whole load and "Press any key" screen).

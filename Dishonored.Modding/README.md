@@ -72,6 +72,7 @@ string map = await game.Player.CurrentMapAsync();
 PlayerPlacement? here = await game.Player.ReadPlacementAsync();
 await game.Player.TeleportAsync(new PlayerPlacement(-1418, -812, 1425, 0, 5120, 0));
 bool canMove = await game.Player.HasControlAsync();   // no cutscene, not faded out
+bool running = await game.IsDrawingFramesAsync();     // false while loading or on "Press any key"
 
 // Test helpers: both are toggles in the game, so these only send them when needed, then read the state back.
 // A load clears both.

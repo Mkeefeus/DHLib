@@ -3,7 +3,7 @@ using Dishonored.Modding;
 using Dishonored.Modding.Bridge;
 
 const string Usage = """
-    dhmod ping                          Check the connection
+    dhmod ping                          Check the connection and whether the game is drawing frames
     dhmod flags [set-prefix]            List flags that are True
     dhmod flag <set> <flag> [true|false]  Read or change a flag
     dhmod state <Package.Name>...       Show pickup states
@@ -55,6 +55,7 @@ try
         case "ping":
             Console.WriteLine($"{game.Bridge.Info}");
             Console.WriteLine((await game.Bridge.RunAsync("system.ping")).RequireOk());
+            Console.WriteLine($"drawing frames {await game.IsDrawingFramesAsync()}");
             break;
 
         case "flags":
