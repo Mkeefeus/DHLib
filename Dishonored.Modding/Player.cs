@@ -93,6 +93,56 @@ public sealed partial class Player
         return fade.IsOk && float.TryParse(fade.Output, CultureInfo.InvariantCulture, out float amount) && amount < 0.05f;
     }
 
+    /// <summary>True if the player cannot be hurt (the cheat manager's <c>God</c>).</summary>
+    public async Task<bool> IsGodModeAsync() =>
+        (await _bridge.RunAsync("property.get", GamePaths.PlayerController, "bGodMode")).RequireOk() == "True";
+
+    /// <summary>
+    /// Turns god mode on or off and checks the result. <c>God</c> is a toggle, so it is only sent when the state differs.
+    /// A load re-creates the player controller without it, so set it again after every load.
+    /// </summary>
+    /// <param name="on">True to make the player unhurtable.</param>
+    /// <exception cref="BridgeException">The state did not change.</exception>
+    public async Task SetGodModeAsync(bool on)
+    {
+        if (await IsGodModeAsync() == on) return;
+        await _console.RunAsync("God");
+        if (await IsGodModeAsync() != on) throw new BridgeException($"god mode is still {!on}");
+    }
+
+    /// <summary>
+    /// True if everything but the player is frozen (the cheat manager's <c>PlayersOnly</c>), including a freeze that
+    /// starts on the next frame.
+    /// </summary>
+    public async Task<bool> IsWorldFrozenAsync()
+    {
+        var state = await _bridge.RunBatchAsync(
+        [
+            new BridgeCommand("property.get", GamePaths.WorldInfo, "bPlayersOnly"),
+            new BridgeCommand("property.get", GamePaths.WorldInfo, "bPlayersOnlyPending"),
+        ], stopOnError: true);
+        return state.Any(result => result.RequireOk() == "True");
+    }
+
+    /// <summary>
+    /// Freezes or unfreezes everything but the player and checks the result. NPCs, physics and scripts stop while it is on.
+    /// <c>PlayersOnly</c> is a toggle, so it is only sent when the state differs. A load clears it.
+    /// </summary>
+    /// <param name="frozen">True to freeze the world.</param>
+    /// <param name="ct">Cancels the wait for the change.</param>
+    /// <exception cref="BridgeException">The state did not change within a second.</exception>
+    public async Task SetWorldFrozenAsync(bool frozen, CancellationToken ct = default)
+    {
+        if (await IsWorldFrozenAsync() == frozen) return;
+        await _console.RunAsync("PlayersOnly");
+        for (int attempt = 0; attempt < 20; attempt++)
+        {
+            if (await IsWorldFrozenAsync() == frozen) return;
+            await Task.Delay(50, ct);
+        }
+        throw new BridgeException($"the world is still {(frozen ? "running" : "frozen")}");
+    }
+
     private static float Float(Match match, int group) => float.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
 
     private static int Int(Match match, int group) => int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);

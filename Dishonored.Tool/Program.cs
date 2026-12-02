@@ -32,7 +32,9 @@ const string Usage = """
     dhmod grant item <path> [n]  |  grant key <name>
     dhmod where                         Show the map, the player's placement and whether they have control
     dhmod teleport <x> <y> <z> <pitch> <yaw> <roll>  Move the player
-    dhmod shop piero|griff              List a shop's entries (its level must be loaded)
+    dhmod cheats [on|off]               Show or set god mode and the world freeze (PlayersOnly) together
+    dhmod god on|off  |  freeze on|off  Set one of them (redo after every load)
+    dhmod shop piero|griff             List a shop's entries (its level must be loaded)
     dhmod restore-prison-hud            Show the HUD and hand mark the Prison hides
     dhmod raw <command> [args...]       Run a bridge command
     """;
@@ -138,6 +140,19 @@ try
             var to = new PlayerPlacement(Float(rest[0]), Float(rest[1]), Float(rest[2]), int.Parse(rest[3]), int.Parse(rest[4]), int.Parse(rest[5]));
             await game.Player.TeleportAsync(to);
             Console.WriteLine($"moved to {to}");
+            break;
+
+        case "cheats" when rest is [] or ["on" or "off"]:
+        case "god" when rest is ["on" or "off"]:
+        case "freeze" when rest is ["on" or "off"]:
+            if (rest is [string wanted])
+            {
+                bool on = wanted == "on";
+                if (args[0] != "freeze") await game.Player.SetGodModeAsync(on);
+                if (args[0] != "god") await game.Player.SetWorldFrozenAsync(on);
+            }
+            Console.WriteLine($"god mode {await game.Player.IsGodModeAsync()}");
+            Console.WriteLine($"world frozen {await game.Player.IsWorldFrozenAsync()}");
             break;
 
         case "shop" when rest.Length >= 1:

@@ -73,6 +73,11 @@ PlayerPlacement? here = await game.Player.ReadPlacementAsync();
 await game.Player.TeleportAsync(new PlayerPlacement(-1418, -812, 1425, 0, 5120, 0));
 bool canMove = await game.Player.HasControlAsync();   // no cutscene, not faded out
 
+// Test helpers: both are toggles in the game, so these only send them when needed, then read the state back.
+// A load clears both.
+await game.Player.SetGodModeAsync(true);       // God
+await game.Player.SetWorldFrozenAsync(true);   // PlayersOnly: NPCs, physics and scripts stop
+
 string? file = await game.Saves.SaveAsync(99);   // waits for the file
 await game.Saves.LoadAsync(99);                  // returns at once; the load follows
 
