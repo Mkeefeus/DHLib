@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Dishonored.Modding.Bridge;
 
 namespace Dishonored.Modding;
@@ -101,18 +102,21 @@ public enum Power
 /// <para>Coins, runes, ammo, elixirs, bone charms and keys show the pickup popup with their icon and sound, unless
 /// <c>showPopup</c> is false. If the popup fails, the call throws, but the item has already been given. The other calls
 /// show nothing of their own.</para>
-/// <para>While <see cref="Inventory.HasBackupAsync"/> or <see cref="Inventory.HasUpgradeBackupAsync"/> is true, the game
-/// may replace or add to what the player has when it restores the backup. Which one it does for each kind of item is not
-/// confirmed, so hold coins, runes, ammo, elixirs, keys, items, weapons and upgrades until both are false. This does not
-/// cover the Prison, whose script takes weapons and changes ammo without making a gear backup.</para>
+/// <para>Grants made while <see cref="Inventory.HasBackupAsync"/> or <see cref="Inventory.HasUpgradeBackupAsync"/> is true
+/// are kept: in a game test, the game's restore added the backup to them for counts, upgrades, weapons and keys. Until the
+/// restore, the player has only what was given. The Prison's script takes weapons and changes ammo without making a gear
+/// backup, so this does not cover it.</para>
+/// <para>Keys given silently are written to the key ring directly, because the game's key handler always shows a
+/// notification. See <see cref="GiveKeyAsync"/>.</para>
 /// <para>Every call can also change a <see cref="SaveMarker"/>. In one frame, it checks that the marker still has the
 /// expected ID, gives the item, and then changes the marker. If the marker has another ID, nothing is given and the call
 /// throws <see cref="SaveMarkerChangedException"/>. After any other exception, read the marker before retrying. The new ID
 /// means the grant ran. The old ID usually means it did not, but a call that failed partway can give the item without
 /// changing the marker. The marker cannot show whether the player had room for the item.</para>
 /// </remarks>
-public sealed class Grants
+public sealed partial class Grants
 {
+    private const string KeyRing = GamePaths.PlayerPawn + ".pKeyRing";
     private const string DefaultKeyTweak = "pickups_twk_Keys.Objects.Key_PhysicsOn_twk";
 
     // The charm numbers the game can still draw, with one entry for each level.
@@ -409,15 +413,50 @@ public sealed class Grants
     }
 
     /// <summary>Adds a key to the player's key ring.</summary>
-    /// <param name="name">The key's name string, as the level's key actor has it, such as <c>Piero's Workshop Key</c>.</param>
+    /// <remarks>
+    /// The game's own handler (<c>OnAddKey</c>) always shows the game's key notification, so a silent grant does not use it.
+    /// It writes the key ring entry directly instead: the name, the tweak and the display name from the game's
+    /// <c>RPG.DisKeyNames</c> text, in one frame. Like the handler, it does not check for a key with the same name.
+    /// </remarks>
+    /// <param name="name">The key's name string, as the level's key actor has it, such as <c>Piero's Workshop Key</c>.
+    /// A name the game has no text for shows as <c>?INT?RPG.DisKeyNames.name?</c>.</param>
     /// <param name="keyTweak">The key's tweak path. Defaults to the common key.</param>
-    /// <param name="showPopup">False gives silently. By default the pickup popup and sound follow.</param>
+    /// <param name="showPopup">False gives silently, with no notification. By default the pickup popup and sound follow.</param>
     /// <param name="marker">A marker change to make in the same frame. By default no marker is checked or changed.</param>
+    /// <exception cref="BridgeException">For a silent grant: the key ring changed while the key was being added. Nothing was
+    /// given; try again.</exception>
     public async Task GiveKeyAsync(
         string name, string keyTweak = DefaultKeyTweak, bool showPopup = true, SaveMarkerChange? marker = null)
     {
+        if (!showPopup)
+        {
+            await AddKeyEntryAsync(name, keyTweak, marker);
+            return;
+        }
         await RunActionAsync(marker, "OnAddKey", "DisSeqAct_AddKey", $"m_Name={name}", $"m_KeyTweaks={keyTweak}");
-        if (showPopup) await _displays.ShowPopupAsync(name, GameIcons.Key, GameSounds.Key);
+        await _displays.ShowPopupAsync(name, GameIcons.Key, GameSounds.Key);
+    }
+
+    private async Task AddKeyEntryAsync(string name, string keyTweak, SaveMarkerChange? marker)
+    {
+        string localized = (await _bridge.RunAsync("function.call", GamePaths.PlayerPawn, "Localize", "DisKeyNames", name, "RPG")).RequireOk();
+        Match text = LocalizedPattern().Match(localized);
+        if (!text.Success) throw new BridgeException($"unexpected text lookup result: {localized}");
+
+        // The check makes the batch stop if the ring changed since it was read, such as by a pickup or a load.
+        string ring = (await _bridge.RunAsync("property.get", KeyRing, "m_Keys")).RequireOk();
+        Match count = KeyCountPattern().Match(ring);
+        if (!count.Success) throw new BridgeException($"unexpected key ring: {ring[..Math.Min(60, ring.Length)]}");
+        int index = int.Parse(count.Groups[1].Value, CultureInfo.InvariantCulture);
+        string entry = $"m_Keys[{index}]";
+        await RunAsync(marker,
+        [
+            new("property.expect", KeyRing, "m_Keys", ring),
+            new("array.resize", KeyRing, "m_Keys", (index + 1).ToString(CultureInfo.InvariantCulture)),
+            new("property.set", KeyRing, $"{entry}.m_Name", name),
+            new("property.set", KeyRing, $"{entry}.m_pTweaks", keyTweak),
+            new("property.set", KeyRing, $"{entry}.m_LocalizedName", text.Groups[1].Value),
+        ]);
     }
 
     // The native command creates the action, fills it and calls the handler in one game-thread step, so the garbage
@@ -437,6 +476,12 @@ public sealed class Grants
     }
 
     private static string Counted(string name, int amount) => amount == 1 ? name : $"{name} x{amount}";
+
+    [GeneratedRegex(@"^ReturnValue = ""(.*)""$", RegexOptions.Singleline)]
+    private static partial Regex LocalizedPattern();
+
+    [GeneratedRegex(@"^\[(\d+)\]")]
+    private static partial Regex KeyCountPattern();
 
     private static string Positive(int amount) =>
         amount > 0

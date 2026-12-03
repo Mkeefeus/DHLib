@@ -126,12 +126,19 @@ Coins, runes, ammo, elixirs, bone charms and keys show the pickup popup with the
 `showPopup: false` to give them silently, such as when restoring an inventory or showing your own popup. Of these
 popups, only the coin and rune combinations have been seen in the game, and not yet through these calls.
 
+The game's own key handler always shows the game's key notification, so a silent key grant writes the key ring entry
+directly instead, with the display name from the game's `RPG.DisKeyNames` text. In the game, that showed no
+notification and listed the key with its proper name. Whether a door accepts a key added this way has not been tried. A
+key name the game has no text for shows as `?INT?RPG.DisKeyNames.<name>?`, either way.
+
 - A save load rolls back grants, so the caller must keep its own record and top up after each load. [Save markers](#save-markers) help with this.
 - Abstract items stack: giving a blueprint twice leaves a quantity of 2, so grant one-time items only once.
-- While `Inventory.HasBackupAsync()` or `Inventory.HasUpgradeBackupAsync()` is true, hold coins, runes, ammo, elixirs, keys,
-  items, weapons and upgrades. The game's restore may replace or add to them. Which one it does for each kind is not
-  confirmed, and giving items while a backup is held has not been tried. `HasUpgradeBackupAsync` has only been tried after
-  the Outsider dream, where it returned false. During the dream, a raw read of the same flag was true.
+- Giving items while `Inventory.HasBackupAsync()` or `Inventory.HasUpgradeBackupAsync()` is true works. In one game test,
+  coins, runes, both elixirs, bolts, a power, a charm, a key, an upgrade and a weapon given while both backups were held
+  were all kept when the game's restore ran. The restore adds the backup to what the player has, and does not replace it.
+  Until the restore, the player carries only what was given. Both flags read true while the backup was held.
+- In the same tests, a weapon given with `GiveWeaponAsync` (the grenade) was not taken by a later backup, while the
+  player's other gear was. The cause is not known.
 
 ## Save markers
 
