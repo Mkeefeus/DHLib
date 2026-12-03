@@ -238,6 +238,30 @@ await foreach (NoteRead read in game.Notes.Reads.ReadAllAsync())
 - How it works: the bridge raises `PickupUsed` each time a pickup's give function runs, with `|given=0` or `|given=1`
   at the end of the detail ([protocol](../docs/protocol.md)). The reading screen opens from inside that call.
 
+## Main menu Missions
+
+```csharp
+await game.MainMenu.StartAsync();
+game.MainMenu.MissionListShown += () => { /* lock now, retrying until the items exist */ };
+int locked = await game.MainMenu.LockMissionListAsync();       // every mission shows locked; Enter and clicks fail
+game.MainMenu.MainScreenShown += () => { /* lock again once the new buttons exist */ };
+bool greyed = await game.MainMenu.LockMissionsButtonAsync();   // or grey out the Missions button itself
+
+game.MainMenu.MissionSelectBlocked += () => { /* tell the player why nothing happened */ };
+await game.MainMenu.BlockMissionSelectAsync();   // clicking a mission inside the list does nothing
+await game.MainMenu.AllowMissionSelectAsync();   // back to normal
+```
+
+- Both locks use the menu's own locked state, so missions and the button look and act like any locked entry.
+- The list builds its items again on every open and tab switch: lock again after `MissionListShown`, retrying until it
+  returns more than 0. The lock is three batched calls and lands within a few frames, so the unlocked list is not seen.
+- The menu builds its buttons again each time the main screen opens, which undoes it: lock again after `MainScreenShown`, retrying until it
+  returns true. It returns false while a submenu is open or no main menu is showing.
+- The mission select block makes the game skip the click handler, so no confirmation box appears and nothing loads. The
+  event does not say which mission. The block lives in the bridge: it lasts through loads and after the client
+  disconnects, until it is turned back on or the bridge unloads. Turning it back on removes every bridge watch on the
+  main menu class (the `MainScreenShown` and `MissionListShown` watches are put back).
+
 ## Shops
 
 ```csharp

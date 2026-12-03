@@ -36,6 +36,9 @@ const string Usage = """
     dhmod god on|off  |  freeze on|off  Set one of them (redo after every load)
     dhmod shop piero|griff             List a shop's entries (its level must be loaded)
     dhmod restore-prison-hud            Show the HUD and hand mark the Prison hides
+    dhmod mission-select on|off [seconds]  Turn the main menu's mission select on or off; with seconds, print blocked clicks
+    dhmod lock-missions                 Grey out the main menu's Missions button until the menu builds its buttons again
+    dhmod lock-mission-list             Lock every mission in the open Missions list until it builds its items again
     dhmod raw <command> [args...]       Run a bridge command
     """;
 
@@ -154,6 +157,28 @@ try
             }
             Console.WriteLine($"god mode {await game.Player.IsGodModeAsync()}");
             Console.WriteLine($"world frozen {await game.Player.IsWorldFrozenAsync()}");
+            break;
+
+        case "mission-select" when rest is ["on" or "off"] or ["off", _]:
+            if (rest[0] == "on")
+            {
+                await game.MainMenu.AllowMissionSelectAsync();
+                Console.WriteLine("mission select on");
+                break;
+            }
+            game.MainMenu.MissionSelectBlocked += () => Console.WriteLine($"{DateTime.Now:HH:mm:ss} mission click blocked");
+            await game.MainMenu.BlockMissionSelectAsync();
+            Console.WriteLine("mission select off (stays off after this exits)");
+            if (rest is [_, string seconds]) await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds)));
+            break;
+
+        case "lock-missions":
+            Console.WriteLine(await game.MainMenu.LockMissionsButtonAsync() ? "locked" : "the main screen's buttons are not showing");
+            break;
+
+        case "lock-mission-list":
+            int listLocked = await game.MainMenu.LockMissionListAsync();
+            Console.WriteLine(listLocked < 0 ? "the Missions list is not showing" : $"locked {listLocked}");
             break;
 
         case "shop" when rest.Length >= 1:

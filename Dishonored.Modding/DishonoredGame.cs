@@ -33,6 +33,7 @@ public sealed partial class DishonoredGame : IAsyncDisposable
         Events = new GameEvents(bridge);
         Notes = new Notes(bridge, Events, Inventory);
         Shop = new Shop(bridge, Events);
+        MainMenu = new MainMenu(bridge, Events);
         Sounds = new Sounds(bridge);
         Icons = new Icons(bridge);
         PickupDisplays = new PickupDisplays(bridge, Sounds, Icons);
@@ -58,6 +59,9 @@ public sealed partial class DishonoredGame : IAsyncDisposable
 
     /// <summary>Reads and changes the shops, and makes stand-in upgrades for them.</summary>
     public Shop Shop { get; }
+
+    /// <summary>Locks the main menu's missions and turns its mission select on and off.</summary>
+    public MainMenu MainMenu { get; }
 
     /// <summary>Typed events pushed from the game, such as pickups collected.</summary>
     public GameEvents Events { get; }
