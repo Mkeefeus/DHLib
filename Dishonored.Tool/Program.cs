@@ -29,7 +29,7 @@ const string Usage = """
     dhmod grant ammo <AmmoType> <n>  |  grant elixir Health|Mana <n>
     dhmod grant weapon <Weapon>  |  grant power <Power> <1|2>  |  grant upgrade <Name>
     dhmod grant charm random [fixed]  |  grant charm <0-28> [1|2]  |  grant charm fixed <0-11>
-    dhmod grant item <path> [n]  |  grant key <name>
+    dhmod grant item <path> [n]  |  grant key <name> [silent]
     dhmod where                         Show the map, the player's placement and whether they have control
     dhmod teleport <x> <y> <z> <pitch> <yaw> <roll>  Move the player
     dhmod cheats [on|off]               Show or set god mode and the world freeze (PlayersOnly) together
@@ -361,7 +361,7 @@ static Task GrantAsync(DishonoredGame game, string[] a) => a[0] switch
     "charm" when a[1] == "fixed" => game.Grants.GiveBoneCharmAsync(BoneCharm.Fixed(int.Parse(a[2]))),
     "charm" => game.Grants.GiveBoneCharmAsync(new BoneCharm(int.Parse(a[1]), a.Length > 2 ? int.Parse(a[2]) : 1)),
     "item" => game.Grants.GiveItemAsync(a[1], a.Length > 2 ? int.Parse(a[2]) : 1),
-    "key" => game.Grants.GiveKeyAsync(a[1]),
+    "key" => game.Grants.GiveKeyAsync(a[1], showPopup: a.Length < 3 || a[2] != "silent"),
     _ => throw new FormatException($"unknown grant: {a[0]}"),
 };
 
