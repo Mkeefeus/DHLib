@@ -112,13 +112,16 @@ void __fastcall HookPostRender(UObject* self, void* /*edx*/, void* stack, void* 
 }  // namespace
 
 bool Install() {
-    g_postRender = objects::Find("DishonoredGame.DishonoredViewportClient.PostRender");
-    if (!g_postRender) return false;
-    g_originalFunction = reinterpret_cast<NativeFunction>(ReadField<void*>(g_postRender, L::function::Func));
-    if (reinterpret_cast<uintptr_t>(g_originalFunction) != L::ProcessInternal) {
+    UObject* postRender = objects::Find("DishonoredGame.DishonoredViewportClient.PostRender");
+    if (!postRender) return false;
+    auto original = reinterpret_cast<NativeFunction>(ReadField<void*>(postRender, L::function::Func));
+    if (reinterpret_cast<uintptr_t>(original) != L::ProcessInternal) {
+        // Keep nothing, so an unload leaves the pointer as it was found.
         OutputDebugStringA("DishonoredBridge: PostRender is not ProcessInternal (another hook?), not hooking\n");
         return false;
     }
+    g_postRender = postRender;
+    g_originalFunction = original;
     g_postRenderIndex = ReadField<int>(g_postRender, L::object::Index);
     g_active = true;
     Maintain();

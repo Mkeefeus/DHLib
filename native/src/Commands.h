@@ -11,7 +11,9 @@ using Args = std::vector<std::string>;
 // Returns true on success. On failure, output holds the reason.
 using CommandHandler = bool (*)(const Args& args, std::string& output);
 
-enum class Thread { Game, Any };  // Any = safe to run without waiting for a frame
+// Any = safe to run without waiting for a frame. GameWhenHooked = on the game thread while the bridge is hooked, and on
+// the client's thread when it is not (nothing then runs on the game thread to race with).
+enum class Thread { Game, Any, GameWhenHooked };
 
 struct CommandInfo {
     const char* name;

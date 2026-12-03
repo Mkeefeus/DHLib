@@ -39,7 +39,7 @@ const string Usage = """
     dhmod mission-select on|off [seconds]  Turn the main menu's mission select on or off; with seconds, print blocked clicks
     dhmod lock-missions                 Grey out the main menu's Missions button until the menu builds its buttons again
     dhmod lock-mission-list             Lock every mission in the open Missions list until it builds its items again
-    dhmod raw <command> [args...]       Run a bridge command
+    dhmod raw <command> [args...]       Run a bridge command (also works when the bridge is not hooked)
     """;
 
 if (args.Length == 0 || args[0] is "help" or "--help")
@@ -50,6 +50,15 @@ if (args.Length == 0 || args[0] is "help" or "--help")
 
 try
 {
+    if (args is ["raw", _, ..])
+    {
+        // The bare bridge client, so this also reaches a bridge that is not hooked (system.status, system.unload).
+        await using var bridge = await BridgeClient.ConnectAsync();
+        var raw = await bridge.RunAsync(args[1], args[2..]);
+        Console.WriteLine($"{raw.Status}: {raw.Output}");
+        return raw.IsOk ? 0 : 1;
+    }
+
     await using var game = await DishonoredGame.ConnectAsync();
     string[] rest = args[1..];
 
@@ -326,11 +335,6 @@ try
         case "reveal" when rest.Length >= 1:
             Console.WriteLine($"revealed {await game.Objectives.RevealAddedAsync((Mission)int.Parse(rest[0]))}");
             break;
-
-        case "raw" when rest.Length >= 1:
-            var result = await game.Bridge.RunAsync(rest[0], rest[1..]);
-            Console.WriteLine($"{result.Status}: {result.Output}");
-            return result.IsOk ? 0 : 1;
 
         default:
             Console.Error.WriteLine(Usage);

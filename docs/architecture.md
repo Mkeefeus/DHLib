@@ -52,7 +52,7 @@ Code that has to run synchronously on the game thread, or inside an engine call:
 | Pipe accept thread | Accepts client connections |
 | One thread per client | Reads requests, waits for results, writes replies |
 | Event pump | Sends queued game events to all connected clients |
-| Watchdog | Re-applies the frame hook if the engine resets it, and performs the unload |
+| Watchdog | Re-applies the frame hook if the engine resets it, and performs the unload. It also runs when the hook failed, so a bridge that is not ready can still be unloaded |
 
 Engine state is only touched on the game thread. Other threads hand it work through `GameThread::Run`.
 
@@ -66,6 +66,11 @@ The bridge is loaded by `injector.exe`, from the repository root:
 
 The bridge does not depend on how it was loaded, so a `dinput8.dll` proxy or another loader can start it later without
 changes to the bridge.
+
+It can be loaded while the game is still starting. It waits up to 60 seconds for the engine self-test to pass, then up to
+60 seconds more for `PostRender` to become the engine's own script function before hooking it. The pipe opens only after
+that, so until then clients see no bridge rather than one that is not ready. If either wait runs out, the bridge stays
+loaded without hooks; `system.status` explains why and `system.unload` removes it.
 
 ## Release and debug builds
 

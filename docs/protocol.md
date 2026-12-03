@@ -68,7 +68,7 @@ Arguments in `[brackets]` are optional. `system.commands` lists what the connect
 | `system.selftest` | | Runs the layout self-test again |
 | `system.commands` | | Every command with its usage |
 | `system.executable` | | The full path of the game's exe |
-| `system.unload` | | Removes all hooks and unloads the bridge |
+| `system.unload` | | Removes all hooks and unloads the bridge. Also works when the bridge is not hooked |
 | `console.run` | `command` | Runs a console command and returns its output |
 | `object.find` | `nameOrStar [class] [limit]` | `Class Path` lines |
 | `object.properties` | `object` | All properties with values |

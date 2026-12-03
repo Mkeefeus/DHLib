@@ -41,6 +41,20 @@ bool WaitForEngine(std::string& report) {
     return false;
 }
 
+// While the game is still loading, the self-test can pass before PostRender is bound to the script interpreter, so the
+// hook is retried until the timeout. Install never takes a pointer it does not recognize, so another hook is never
+// replaced; it is only waited out.
+bool InstallFrameHook(std::string& report) {
+    for (DWORD waited = 0; waited < EngineStartTimeoutMs; waited += RetryDelayMs) {
+        if (GameThread::Install()) {
+            if (waited > 0) report += "PostRender hooked after waiting " + std::to_string(waited) + " ms\n";
+            return true;
+        }
+        Sleep(RetryDelayMs);
+    }
+    return false;
+}
+
 DWORD WINAPI WatchdogThread(LPVOID) {
     while (!GameThread::UnloadRequested()) {
         GameThread::Maintain();
@@ -73,8 +87,8 @@ DWORD WINAPI StartupThread(LPVOID) {
         report = "dhresearch.dll is loaded; unload it first, because only one bridge can hook the game\n";
     } else if (!WaitForEngine(report)) {
         report += "engine did not become ready\n";
-    } else if (!GameThread::Install()) {
-        report += "could not hook PostRender\n";
+    } else if (!InstallFrameHook(report)) {
+        report += "could not hook PostRender (its function pointer is not the engine's own)\n";
     } else {
         ready = true;
     }
@@ -82,10 +96,10 @@ DWORD WINAPI StartupThread(LPVOID) {
     selftest::SetLastReport(report);
     Log(ready ? "ready" : "not hooking: " + report);
     if (ready) crash::Install(g_self);
-    if (!PipeServer::Start()) {
-        if (ready) GameThread::RequestUnload();  // no client could ever reach us
-    }
-    if (ready) CreateThread(nullptr, 0, WatchdogThread, nullptr, 0, nullptr);
+    bool listening = PipeServer::Start();
+    if (!listening && ready) GameThread::RequestUnload();  // no client could ever reach us
+    // A bridge that is not hooked still answers system.unload, so the watchdog runs either way to perform the unload.
+    if (ready || listening) CreateThread(nullptr, 0, WatchdogThread, nullptr, 0, nullptr);
     return 0;
 }
 

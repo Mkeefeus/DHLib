@@ -21,7 +21,9 @@ bool GuardedCall(CommandHandler handler, const Args& args, std::string& output, 
 bool NeedsGameThread(const std::vector<Command>& commands) {
     for (const Command& command : commands) {
         const CommandInfo* info = FindCommand(command.name);
-        if (info && info->thread == Thread::Game) return true;
+        if (!info) continue;
+        if (info->thread == Thread::Game) return true;
+        if (info->thread == Thread::GameWhenHooked && GameThread::IsActive()) return true;
     }
     return false;
 }

@@ -334,7 +334,7 @@ void AddCoreCommands(std::vector<CommandInfo>& table) {
         { "system.selftest",   0, "",                                     SystemSelfTest,   Thread::Game },
         { "system.commands",   0, "",                                     SystemCommands,   Thread::Any },
         { "system.executable", 0, "",                                     SystemExecutable, Thread::Any },
-        { "system.unload",     0, "",                                     SystemUnload,     Thread::Game },
+        { "system.unload",     0, "",                                     SystemUnload,     Thread::GameWhenHooked },
         { "console.run",       1, "<command>",                            ConsoleRun,       Thread::Game },
         { "object.find",       1, "<name|*> [class] [limit]",             ObjectFind,       Thread::Game },
         { "object.properties", 1, "<object>",                             ObjectProperties, Thread::Game },
