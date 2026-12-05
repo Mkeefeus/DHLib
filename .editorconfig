@@ -1,0 +1,29 @@
+# DHLib's own style. root stops editor settings from folders above this one, such as a project that holds DHLib as a
+# submodule, from applying here.
+root = true
+
+[*]
+indent_style = space
+end_of_line = lf
+insert_final_newline = true
+
+[*.cs]
+indent_size = 4
+
+# One block of using directives, System first.
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# var is used freely, and a one-line if may go without braces.
+csharp_style_var_for_built_in_types = true:silent
+csharp_style_var_when_type_is_apparent = true:silent
+csharp_style_var_elsewhere = true:silent
+csharp_prefer_braces = when_multiline:silent
+
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+[*.{csproj,props,targets,slnx,json,xml}]
+indent_size = 2
+
+[*.bat]
+end_of_line = crlf
