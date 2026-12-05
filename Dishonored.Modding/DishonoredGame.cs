@@ -27,7 +27,7 @@ public sealed partial class DishonoredGame : IAsyncDisposable
         Inventory = new Inventory(bridge);
         Missions = new Missions(bridge, StoryFlags, Dialogue, Objectives, LevelStates);
         Player = new Player(bridge, console);
-        Saves = new Saves(bridge);
+        Saves = new Saves(bridge, Player, IsDrawingFramesAsync);
         SaveMarkers = new SaveMarkers(bridge);
         Sequences = new Sequences(bridge);
         Events = new GameEvents(bridge);
@@ -44,7 +44,23 @@ public sealed partial class DishonoredGame : IAsyncDisposable
         Overlay = new ScreenOverlay(bridge);
         Input = new GameInput(bridge, Events);
         Menu = new ChoiceMenu(bridge, Overlay, Input);
+        Snapshots = new PlayerSnapshots(Inventory, Abilities, Grants);
+        Hub = new Hub(StoryFlags, Player);
+        EndScreen = new EndScreen(bridge, Events);
+        Usables = new UsableObjects(bridge, Events);
     }
+
+    /// <summary>Reads the player's whole state as one snapshot, compares snapshots and makes the player match one.</summary>
+    public PlayerSnapshots Snapshots { get; }
+
+    /// <summary>Reads which hub visit the player is in.</summary>
+    public Hub Hub { get; }
+
+    /// <summary>Reads, waits for and closes the end-of-mission screen, and can hold the travel after it.</summary>
+    public EndScreen EndScreen { get; }
+
+    /// <summary>Finds usable objects and reads or changes their prompts and enabled state.</summary>
+    public UsableObjects Usables { get; }
 
     /// <summary>Makes pickups show another item, and shows HUD messages.</summary>
     public PickupDisplays PickupDisplays { get; }

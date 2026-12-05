@@ -41,6 +41,18 @@ const string Usage = """
     dhmod mission-select on|off [seconds]  Turn the main menu's mission select on or off; with seconds, print blocked clicks
     dhmod lock-missions                 Grey out the main menu's Missions button until the menu builds its buttons again
     dhmod lock-mission-list             Lock every mission in the open Missions list until it builds its items again
+    dhmod visit                         Show the hub visit the player is in
+    dhmod view                          Show the map, whether the player is free, where they stand and the crosshair actor
+    dhmod adrenaline [on|off]           Show or set whether adrenaline is enabled
+    dhmod snapshot save|compare|apply <file>  Save the player's state to a JSON file, compare with it, or apply it
+    dhmod strip-m6                      Strip the player into the gear backup exactly as the travel to Mission 6 does
+    dhmod save-retry <slot> [seconds]   Save, trying again while the game refuses (default 180 s)
+    dhmod load-wait <slot> [control]    Load a slot and wait until playable (or until the player has control)
+    dhmod end-screen                    Show the end screen's state
+    dhmod end-hold <0-8>                Cut the travel after a mission's end screen (until a load)
+    dhmod end-wait <0-8> [hold] [seconds]  Wait until the end screen was shown and closed; hold keeps the travel cut
+    dhmod end-block none|replay|continue|both [seconds]  Block end screen buttons; with seconds, print blocked clicks
+    dhmod usables <tweak>               List the usable objects of a tweak, their enabled state and the tweak's prompt
     dhmod raw <command> [args...]       Run a bridge command (also works when the bridge is not hooked)
     """;
 
@@ -351,6 +363,88 @@ try
             Console.WriteLine($"revealed {await game.Objectives.RevealAddedAsync((Mission)int.Parse(rest[0]))}");
             break;
 
+        case "visit":
+            Console.WriteLine(await game.Hub.ReadVisitAsync() is { } visit ? visit.ToString() : "not in a hub visit");
+            break;
+
+        case "view":
+            Console.WriteLine(await game.Player.ReadViewAsync() is { } view ? view.ToString() : "no answer (loading?)");
+            break;
+
+        case "adrenaline" when rest is [] or ["on" or "off"]:
+            if (rest is [var adrenaline]) await game.Player.SetAdrenalineEnabledAsync(adrenaline == "on");
+            Console.WriteLine($"adrenaline {(await game.Player.IsAdrenalineEnabledAsync() ? "on" : "off")}");
+            break;
+
+        case "snapshot" when rest is ["save" or "compare" or "apply", _]:
+            await SnapshotAsync(game, rest[0], rest[1]);
+            break;
+
+        case "strip-m6":
+            await game.Inventory.BackupAndClearAsMission6Async();
+            Console.WriteLine("stripped; backup held");
+            break;
+
+        case "save-retry" when rest.Length >= 1:
+            Console.WriteLine(await game.Saves.SaveWhenAllowedAsync(int.Parse(rest[0]),
+                rest.Length > 1 ? TimeSpan.FromSeconds(int.Parse(rest[1])) : null) ?? "not saved");
+            break;
+
+        case "load-wait" when rest is [_] or [_, "control"]:
+            var started = DateTime.UtcNow;
+            bool ready = await game.Saves.LoadAndWaitAsync(int.Parse(rest[0]),
+                new LoadWaitOptions { WaitFor = rest.Length > 1 ? LoadReadiness.Control : LoadReadiness.Playable });
+            Console.WriteLine($"{(ready ? "ready" : "timed out")} after {(DateTime.UtcNow - started).TotalSeconds:0.0}s");
+            break;
+
+        case "end-screen":
+            Console.WriteLine(await game.EndScreen.ReadAsync());
+            break;
+
+        case "end-hold" when rest.Length >= 1:
+            Console.WriteLine(await game.EndScreen.HoldTravelAsync((Mission)int.Parse(rest[0])) ? "travel cut" : "travel was already cut");
+            break;
+
+        case "end-wait" when rest.Length >= 1:
+            bool hold = rest.Length > 1 && rest[1] == "hold";
+            int waitSeconds = rest.Length > (hold ? 2 : 1) ? int.Parse(rest[hold ? 2 : 1]) : 3600;
+            using (var stop = new CancellationTokenSource(TimeSpan.FromSeconds(waitSeconds)))
+            {
+                try
+                {
+                    await game.EndScreen.WaitForCloseAsync((Mission)int.Parse(rest[0]), hold, stop.Token);
+                    Console.WriteLine("end screen shown and closed");
+                }
+                catch (OperationCanceledException)
+                {
+                    Console.WriteLine("timed out");
+                }
+            }
+            break;
+
+        case "end-block" when rest is [("none" or "replay" or "continue" or "both"), ..]:
+            var buttons = rest[0] switch
+            {
+                "replay" => EndScreenButtons.ReplayMission,
+                "continue" => EndScreenButtons.Continue,
+                "both" => EndScreenButtons.ReplayMission | EndScreenButtons.Continue,
+                _ => EndScreenButtons.None,
+            };
+            game.EndScreen.ReplayMissionBlocked += m => Console.WriteLine($"{DateTime.Now:HH:mm:ss} REPLAY MISSION blocked ({m?.ToString() ?? "unknown"})");
+            game.EndScreen.ContinueBlocked += m => Console.WriteLine($"{DateTime.Now:HH:mm:ss} CONTINUE blocked ({m?.ToString() ?? "unknown"})");
+            await game.EndScreen.BlockButtonsAsync(buttons);
+            Console.WriteLine($"blocked: {buttons}");
+            if (rest.Length > 1) await Task.Delay(TimeSpan.FromSeconds(int.Parse(rest[1])));
+            break;
+
+        case "usables" when rest.Length >= 1:
+            var usables = await game.Usables.FindAsync(rest[0]);
+            var enabled = await game.Usables.ReadEnabledAsync(usables.Select(u => u.Actor).ToList());
+            for (int i = 0; i < usables.Count; i++)
+                Console.WriteLine($"{usables[i].Actor} at {usables[i].X:0} {usables[i].Y:0} {usables[i].Z:0}, enabled {enabled[i]?.ToString() ?? "gone"}");
+            Console.WriteLine($"prompt: {await game.Usables.ReadPromptAsync(rest[0])}");
+            break;
+
         default:
             Console.Error.WriteLine(Usage);
             return 2;
@@ -385,4 +479,24 @@ static float Float(string text) => float.Parse(text, System.Globalization.Cultur
 static void PrintStates(IReadOnlyDictionary<PickupId, PickupState> states)
 {
     foreach (var (pickup, state) in states) Console.WriteLine($"{state,-15} {pickup}");
+}
+
+static async Task SnapshotAsync(DishonoredGame game, string action, string file)
+{
+    var json = new System.Text.Json.JsonSerializerOptions { WriteIndented = true };
+    switch (action)
+    {
+        case "save":
+            File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(await game.Snapshots.ReadAsync(), json));
+            Console.WriteLine($"saved to {file}");
+            break;
+        case "compare":
+        case "apply":
+            var stored = System.Text.Json.JsonSerializer.Deserialize<PlayerSnapshot>(File.ReadAllText(file), json)
+                ?? throw new FormatException($"{file} holds no snapshot");
+            if (action == "apply")
+                foreach (string failure in await game.Snapshots.ApplyAsync(stored)) Console.WriteLine($"not applied: {failure}");
+            Console.WriteLine(PlayerSnapshots.Compare(stored, await game.Snapshots.ReadAsync()));
+            break;
+    }
 }

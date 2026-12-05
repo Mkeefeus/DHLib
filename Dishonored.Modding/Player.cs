@@ -17,6 +17,16 @@ public readonly record struct PlayerPlacement(float X, float Y, float Z, int Pit
     public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{X} {Y} {Z} {Pitch} {Yaw} {Roll}");
 }
 
+/// <summary>What the player is doing and looking at, read in one game frame.</summary>
+/// <param name="Map">The map, such as <c>L_Pub_Day_P</c>.</param>
+/// <param name="IsFree">True if the game is not paused, no cutscene runs, movement is not blocked and the player has a body.
+/// Unlike <see cref="Player.HasControlAsync"/>, a faded-out screen does not count.</param>
+/// <param name="X">X coordinate of the player.</param>
+/// <param name="Y">Y coordinate.</param>
+/// <param name="Z">Z coordinate.</param>
+/// <param name="CrosshairActor">The actor under the crosshair that the player could use, or null if none.</param>
+public sealed record PlayerView(string Map, bool IsFree, float X, float Y, float Z, string? CrosshairActor);
+
 /// <summary>Reads where the player is and moves them.</summary>
 public sealed partial class Player
 {
@@ -92,6 +102,45 @@ public sealed partial class Player
         var fade = await _bridge.RunAsync("property.get", state[2].Output, "FadeAmount");
         return fade.IsOk && float.TryParse(fade.Output, CultureInfo.InvariantCulture, out float amount) && amount < 0.05f;
     }
+
+    /// <summary>The map, whether the player is free to act, where they stand and what usable actor they look at.</summary>
+    /// <returns>The view, or null if the game did not answer, for example during a load.</returns>
+    public async Task<PlayerView?> ReadViewAsync()
+    {
+        var state = await _bridge.RunBatchAsync(
+        [
+            new BridgeCommand("property.get", GamePaths.WorldInfo, "CommittedPersistentLevelName"),
+            new BridgeCommand("property.get", GamePaths.WorldInfo, "Paused"),
+            new BridgeCommand("property.get", GamePaths.PlayerController, "bCinematicMode"),
+            new BridgeCommand("property.get", GamePaths.PlayerController, "bIgnoreMoveInput"),
+            new BridgeCommand("property.get", GamePaths.PlayerController, "Pawn"),
+            new BridgeCommand("property.get", GamePaths.PlayerController, "m_pCrosshairActor"),
+            new BridgeCommand("property.get", GamePaths.PlayerPawn, "Location"),
+        ]);
+        if (state.Take(6).Any(result => !result.IsOk)) return null;
+        bool hasBody = state[4].Output != "None";
+        bool free = state[1].Output == "False" && state[2].Output == "False" && state[3].Output == "0" && hasBody;
+        Match place = state[6].IsOk ? PositionPattern().Match(state[6].Output) : Match.Empty;
+        (float x, float y, float z) = place.Success ? (Float(place, 1), Float(place, 2), Float(place, 3)) : (0f, 0f, 0f);
+        string? crosshair = state[5].Output is "" or "None" ? null : state[5].Output;
+        return new PlayerView(state[0].Output, free && place.Success, x, y, z, crosshair);
+    }
+
+    /// <summary>
+    /// True if the player's adrenaline is enabled (<c>m_bAdrenalineEnabled</c>). The Prison's script turns it off on level
+    /// load, and the game's gear backup does not hold it.
+    /// </summary>
+    /// <exception cref="BridgeException">The game did not answer.</exception>
+    public async Task<bool> IsAdrenalineEnabledAsync() =>
+        (await _bridge.RunAsync("property.get", GamePaths.PlayerPawn, Adrenaline)).RequireOk() == "True";
+
+    /// <summary>Enables or disables adrenaline. The value is saved with the game.</summary>
+    /// <param name="enabled">True to enable it.</param>
+    /// <exception cref="BridgeException">The game did not answer.</exception>
+    public async Task SetAdrenalineEnabledAsync(bool enabled) =>
+        (await _bridge.RunAsync("property.set", GamePaths.PlayerPawn, Adrenaline, enabled ? "True" : "False")).RequireOk();
+
+    private const string Adrenaline = "m_bAdrenalineEnabled";
 
     /// <summary>True if the player cannot be hurt (the cheat manager's <c>God</c>).</summary>
     public async Task<bool> IsGodModeAsync() =>

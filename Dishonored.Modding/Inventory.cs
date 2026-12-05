@@ -167,6 +167,42 @@ public sealed partial class Inventory
         throw new BridgeException("the game did not finish backing up the inventory");
     }
 
+    /// <summary>
+    /// Strips the player exactly as the travel to Mission 6 does, into the game's gear backup. A new action is made with
+    /// the game's own Mission 6 node as its template, so it has the same lists, and its outputs (which lead to the travel)
+    /// are emptied before it fires. <see cref="RestoreFromBackupAsync"/> gives it back, and so does Mission 6's gear pile.
+    /// </summary>
+    /// <remarks>
+    /// Seen in game: it takes weapons (the spring razor and grenade too, through the node's force-remove list), ammo, elixirs,
+    /// coins, keys, written notes and the upgrades not in its skip list. It leaves the Heart, runes, chapter notes,
+    /// blueprints, the 20 upgrades in its skip list (the Mask, Spyglass, pouches and others), powers and bone charms.
+    /// The default <see cref="BackupAndClearAsync"/> uses a fresh action without those lists.
+    /// </remarks>
+    /// <exception cref="BridgeException">The backup did not finish.</exception>
+    public async Task BackupAndClearAsMission6Async()
+    {
+        string created = (await _bridge.RunAsync("object.construct", BackupAction, "-", "-", Mission6StripNode)).RequireOk();
+        string node = created[(created.IndexOf(' ') + 1)..];
+        var results = await _bridge.RunBatchAsync(
+        [
+            new BridgeCommand("array.resize", node, "OutputLinks[0].Links", "0"),
+            new BridgeCommand("array.resize", node, "OutputLinks[1].Links", "0"),
+            new BridgeCommand("property.expect", node, "OutputLinks[1].Links", "[0]{}"),
+            KismetAction.Attach(node),
+            KismetAction.Activate(node),
+        ], stopOnError: true);
+        foreach (var result in results) result.RequireOk();
+        for (int check = 0; check < RestoreChecks; check++)
+        {
+            await Task.Delay(RestoreCheckInterval);
+            if (await HasBackupAsync()) return;
+        }
+        throw new BridgeException("the game did not finish backing up the inventory");
+    }
+
+    // The travel to Mission 6's strip node, in the always-loaded persistent map.
+    private const string Mission6StripNode = GamePaths.MainSequence + ".fromHub_toFloodedDistrict.DisSeqAct_BackupAndClearInventory_0";
+
     private async Task FireOnPlayerAsync(string actionClass)
     {
         string node = await KismetAction.CreateAsync(_bridge, actionClass);

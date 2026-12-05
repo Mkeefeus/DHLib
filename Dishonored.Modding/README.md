@@ -65,6 +65,67 @@ Changing that (back to the bed, to the visit the player left from) is replay pol
 Hub levels keep removed pickups across replays. `game.LevelStates.DiscardAllAsync()` inside a mission brings them back, but
 it also restores everything the player already took.
 
+## Pieces for replay systems
+
+What a mod needs to replay a mission from the hub and come back. Each is a one-shot call or a wait the mod asks for; when
+to use them, and what the player keeps, is the mod's.
+
+```csharp
+// Which hub visit the player is in. Read it before starting a mission: the start changes the flags it reads.
+HubVisit? visit = await game.Hub.ReadVisitAsync();   // Number 1-7, After, IsSleepPart, MainLevel, ScriptLevel
+
+// The player's whole state, and making the player match one later (no popups, never takes powers or gear away).
+PlayerSnapshot hub = await game.Snapshots.ReadAsync();
+IReadOnlyList<string> failed = await game.Snapshots.ApplyAsync(target);
+SnapshotDifferences left = PlayerSnapshots.Compare(target, await game.Snapshots.ReadAsync());
+
+// The end screen: hold the travel after it, so closing it leaves the player in the mission (a load undoes the hold).
+await game.EndScreen.WaitForCloseAsync(Mission.Boyle, holdTravel: true, cancellation);
+bool alreadyClosed = await game.EndScreen.HasShownAndClosedAsync(Mission.Boyle);
+EndScreenState screen = await game.EndScreen.ReadAsync();
+await game.EndScreen.CloseAsync();
+
+// Block REPLAY MISSION (its overwrite warning) or CONTINUE, and get the click instead.
+game.EndScreen.ReplayMissionBlocked += mission => { /* start your own replay */ };
+await game.EndScreen.BlockButtonsAsync(EndScreenButtons.ReplayMission);
+await game.EndScreen.RunGameContinueAsync();   // what CONTINUE does, also while blocked
+
+// Saves that the game may refuse or ignore for a while.
+string? file = await game.Saves.SaveWhenAllowedAsync(99, stillWanted: () => /* same game as before? */ Task.FromResult(true));
+bool ready = await game.Saves.LoadAndWaitAsync(99, new LoadWaitOptions
+{
+    WaitFor = LoadReadiness.Control,
+    HasLoaded = async () => await marker.ReadAsync() == returnPointMarker,   // a better sign than map and game time
+});
+
+// Gear the mission scripts take.
+await game.Inventory.BackupAndClearAsMission6Async();   // the travel to Mission 6's own strip
+bool adrenaline = await game.Player.IsAdrenalineEnabledAsync();   // the Prison turns it off; the backup does not hold it
+await game.Player.SetAdrenalineEnabledAsync(adrenaline);
+
+// A custom action on a usable object, such as a bed: find it, change its prompt, see what the player looks at.
+var beds = await game.Usables.FindAsync("Hub_Twk.mattress_01_twk");
+UsablePrompt before = await game.Usables.ReadPromptAsync("Hub_Twk.mattress_01_twk");
+await game.Usables.SetPromptAsync("Hub_Twk.mattress_01_twk", new UsablePrompt("Bed", "Hold `GBA_Use` Travel"));
+await game.Usables.SetEnabledAsync(new Dictionary<string, bool> { [beds[0].Actor] = true });
+PlayerView? view = await game.Player.ReadViewAsync();   // Map, IsFree, X/Y/Z, CrosshairActor
+```
+
+- `LoadAndWaitAsync` asks for the load again only while the game keeps drawing frames and nothing shows a load: the game
+  ignores a load asked for while it changes maps or just after the end screen closes.
+- `SaveWhenAllowedAsync` retries while the game refuses saves: during its own autosave, and in some scenes where the player
+  already has control (Mission 1's boat ride, for most of a minute).
+- A usable object's prompt belongs to its tweak, shared by every object of that kind. Changes live in memory, but a level
+  save writes the enabled state, so put back what the game had before the player can save or travel. With
+  `game.Input.CaptureAsync(GameKeys.F)` and `TapAsync` a mod can tell a hold from a tap and pass the tap on.
+- `ApplyAsync` gives what the target has and the player lacks, then sets every count and quantity to the target's. Many
+  mission notes cannot be given outside their mission; those come back as failures and in `SnapshotDifferences.Items`.
+- Tried in the game (2026-12-04): `ReadVisitAsync`, `Snapshots.ReadAsync` and `Compare`, `ReadViewAsync`,
+  `EndScreen.ReadAsync`, `Usables.FindAsync`, `ReadEnabledAsync`, `ReadPromptAsync`, `IsAdrenalineEnabledAsync`. Not run
+  from the library yet: the end screen hold, wait and button block, `ApplyAsync`, `SaveWhenAllowedAsync`, the Mission 6
+  strip and the prompt and enabled changes (each worked in game as code in a test tool), the adrenaline change, the toggle
+  watch, and `LoadAndWaitAsync`, whose load detection is new.
+
 ## The player, saves and scripts
 
 ```csharp
@@ -372,8 +433,8 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.Pickups` | Check and destroy placed pickups |
 | `game.LevelStates` | Discard saved level state |
 | `game.Missions` | Reset and start Missions 0 to 8, optional intro skips, the Prison HUD |
-| `game.Player` | The map, the player's placement and control, and teleporting |
-| `game.Saves` | Save to and load numbered slots |
+| `game.Player` | The map, the player's placement, view and control, adrenaline, and teleporting |
+| `game.Saves` | Save to and load numbered slots, with retries and a wait for the loaded game |
 | `game.SaveMarkers` | Read and change IDs that the game keeps in its saves |
 | `game.Sequences` | Fire nodes of the game's Kismet scripts |
 | `game.Menu` | A list menu drawn over the game: `ShowAsync(rows)` returns the chosen key. Opening it is the caller's job |
@@ -393,6 +454,10 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.Inventory` | Read and set what the player carries, and use the game's gear backup |
 | `game.Dialogue` | Hide played conversations |
 | `game.Objectives` | Reset and reveal mission objectives |
+| `game.Snapshots` | Read the player's whole state, compare states, make the player match one |
+| `game.Hub` | Which hub visit the player is in |
+| `game.EndScreen` | Read, wait for and close the end screen, hold the travel after it, block its buttons |
+| `game.Usables` | Find usable objects, change their prompts and enabled state, watch their toggles |
 | `game.Bridge` | The raw bridge, for anything without a typed action yet |
 
 ## Packages
