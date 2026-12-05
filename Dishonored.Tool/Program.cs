@@ -36,6 +36,7 @@ const string Usage = """
     dhmod god on|off  |  freeze on|off  Set one of them (redo after every load)
     dhmod shop piero|griff             List a shop's entries (its level must be loaded)
     dhmod restore-prison-hud            Show the HUD and hand mark the Prison hides
+    dhmod backup  |  restore            Move the player's gear into the game's backup, or give it back
     dhmod mission-select on|off [seconds]  Turn the main menu's mission select on or off; with seconds, print blocked clicks
     dhmod lock-missions                 Grey out the main menu's Missions button until the menu builds its buttons again
     dhmod lock-mission-list             Lock every mission in the open Missions list until it builds its items again
@@ -202,6 +203,15 @@ try
         case "restore-prison-hud":
             await game.Missions.RestorePrisonHudAsync();
             Console.WriteLine("sent");
+            break;
+
+        case "backup":
+            await game.Inventory.BackupAndClearAsync();
+            Console.WriteLine("backup held");
+            break;
+
+        case "restore":
+            Console.WriteLine(await game.Inventory.RestoreFromBackupAsync() ? "restored" : "no backup held");
             break;
 
         case "inventory":
