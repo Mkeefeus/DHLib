@@ -359,11 +359,20 @@ public sealed partial class Grants
     }
 
     /// <summary>Gives a journal or abstract item, such as a blueprint or note.</summary>
-    /// <param name="itemPath">The item's tweak path. Its package must be loaded.</param>
+    /// <param name="itemPath">The item's tweak path. Its package must be loaded, unless <paramref name="loadPackage"/> is true.</param>
     /// <param name="quantity">How many.</param>
     /// <param name="marker">A marker change to make in the same frame. By default no marker is checked or changed.</param>
-    public Task GiveItemAsync(string itemPath, int quantity = 1, SaveMarkerChange? marker = null) =>
-        RunActionAsync(marker, "OnAddAbstractItem", "DisSeqAct_AddAbstractItem", $"m_pItemToAdd={itemPath}", $"m_Quantity={Positive(quantity)}");
+    /// <param name="loadPackage">
+    /// True first loads the item's standalone package file (<see cref="Packages.SeekFreeFileOf"/>) in the same frame, so
+    /// the item can be given where the level did not load it. The bridge must support <c>package.load</c>.
+    /// </param>
+    public Task GiveItemAsync(string itemPath, int quantity = 1, SaveMarkerChange? marker = null, bool loadPackage = false)
+    {
+        var give = ActionCommand("OnAddAbstractItem", "DisSeqAct_AddAbstractItem", $"m_pItemToAdd={itemPath}", $"m_Quantity={Positive(quantity)}");
+        return RunAsync(marker, loadPackage
+            ? [new("package.load", Packages.SeekFreeFileOf(itemPath)), give]
+            : [give]);
+    }
 
     /// <summary>Adds a weapon or gadget to the player's slots.</summary>
     /// <param name="weapon">The weapon.</param>
@@ -461,11 +470,11 @@ public sealed partial class Grants
 
     // The native command creates the action, fills it and calls the handler in one game-thread step, so the garbage
     // collector cannot free the new action partway through.
-    private Task RunActionAsync(SaveMarkerChange? marker, string handler, string actionClass, params string[] fields)
-    {
-        string[] arguments = [GamePaths.PlayerPawn, handler, $"DishonoredGame.{actionClass}", .. fields];
-        return RunAsync(marker, [new("action.run", arguments)]);
-    }
+    private Task RunActionAsync(SaveMarkerChange? marker, string handler, string actionClass, params string[] fields) =>
+        RunAsync(marker, [ActionCommand(handler, actionClass, fields)]);
+
+    private static BridgeCommand ActionCommand(string handler, string actionClass, params string[] fields) =>
+        new("action.run", [GamePaths.PlayerPawn, handler, $"DishonoredGame.{actionClass}", .. fields]);
 
     private async Task RunConsoleAsync(SaveMarkerChange? marker, string command) =>
         await RunAsync(marker, [await _console.PrepareAsync(), new("console.run", command)]);

@@ -29,7 +29,8 @@ const string Usage = """
     dhmod grant ammo <AmmoType> <n>  |  grant elixir Health|Mana <n>
     dhmod grant weapon <Weapon>  |  grant power <Power> <1|2>  |  grant upgrade <Name>
     dhmod grant charm random [fixed]  |  grant charm <0-28> [1|2]  |  grant charm fixed <0-11>
-    dhmod grant item <path> [n]  |  grant key <name> [silent]
+    dhmod grant item <path> [n] [load]  |  grant key <name> [silent]   (load: load the item's _SF package first)
+    dhmod load-package <file name>      Load a package file from CookedPCConsole, such as Blueprints_twk_Abst_SF
     dhmod where                         Show the map, the player's placement and whether they have control
     dhmod teleport <x> <y> <z> <pitch> <yaw> <roll>  Move the player
     dhmod cheats [on|off]               Show or set god mode and the world freeze (PlayersOnly) together
@@ -337,6 +338,10 @@ try
             Console.WriteLine("charms " + string.Join(" ", abilities.Charms.Select(c => c.Level == 2 ? $"{c.Index}(II)" : $"{c.Index}")));
             break;
 
+        case "load-package" when rest.Length >= 1:
+            Console.WriteLine(await game.Packages.LoadAsync(rest[0]));
+            break;
+
         case "grant" when rest.Length >= 2:
             await GrantAsync(game, rest);
             Console.WriteLine("granted");
@@ -370,7 +375,7 @@ static Task GrantAsync(DishonoredGame game, string[] a) => a[0] switch
     "charm" when a[1] == "random" => game.Grants.GiveRandomBoneCharmAsync(includeFixed: a.Length > 2 && a[2] == "fixed"),
     "charm" when a[1] == "fixed" => game.Grants.GiveBoneCharmAsync(BoneCharm.Fixed(int.Parse(a[2]))),
     "charm" => game.Grants.GiveBoneCharmAsync(new BoneCharm(int.Parse(a[1]), a.Length > 2 ? int.Parse(a[2]) : 1)),
-    "item" => game.Grants.GiveItemAsync(a[1], a.Length > 2 ? int.Parse(a[2]) : 1),
+    "item" => game.Grants.GiveItemAsync(a[1], a.Length > 2 ? int.Parse(a[2]) : 1, loadPackage: a.Length > 3 && a[3] == "load"),
     "key" => game.Grants.GiveKeyAsync(a[1], showPopup: a.Length < 3 || a[2] != "silent"),
     _ => throw new FormatException($"unknown grant: {a[0]}"),
 };

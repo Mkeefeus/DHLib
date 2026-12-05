@@ -133,6 +133,11 @@ key name the game has no text for shows as `?INT?RPG.DisKeyNames.<name>?`, eithe
 
 - A save load rolls back grants, so the caller must keep its own record and top up after each load. [Save markers](#save-markers) help with this.
 - Abstract items stack: giving a blueprint twice leaves a quantity of 2, so grant one-time items only once.
+- `GiveItemAsync` needs the item's object in memory, and levels only load what they use. In the game, the seven
+  blueprints were loaded in the hub, Mission 1 and Mission 6, but the rewire tool was not loaded in Mission 6, where the
+  grant failed with `object not found`. Pass `loadPackage: true` to load the item's standalone package file
+  (`Blueprints_twk_Abst_SF` for both) in the same frame first; that gave the rewire tool in Mission 6. See
+  [Packages](#packages).
 - Giving items while `Inventory.HasBackupAsync()` or `Inventory.HasUpgradeBackupAsync()` is true works. In one game test,
   coins, runes, both elixirs, bolts, a power, a charm, a key, an upgrade and a weapon given while both backups were held
   were all kept when the game's restore ran. The restore adds the backup to what the player has, and does not replace it.
@@ -378,6 +383,7 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.PickupDisplays` | Show another item on a pickup, adjust Found totals, show HUD messages |
 | `game.Icons` | Add your own icons, and load the power icons |
 | `game.Sounds` | Load sounds that the current level does not have |
+| `game.Packages` | Load package files that the current level did not load |
 | `game.Events` | Pushed events, such as pickups collected |
 | `game.Shop` | Read and change shop entries, make stand-ins and display items, read or remove what a purchase gave |
 | `game.Notes` | Letters, books and audiographs being read or played |
@@ -388,6 +394,24 @@ from `MissionCompleted`, and keep pickups out of the world with `Pickups.GetStat
 | `game.Dialogue` | Hide played conversations |
 | `game.Objectives` | Reset and reveal mission objectives |
 | `game.Bridge` | The raw bridge, for anything without a typed action yet |
+
+## Packages
+
+Script loads such as `DynamicLoadObject` never read a package file in this game, so an object that the current level
+did not load cannot be found by name. `game.Packages.LoadAsync` loads a file from `DishonoredGame\CookedPCConsole` with
+the engine's own loader, as the game does for the seek-free packages its inventory needs:
+
+```csharp
+await game.Packages.LoadAsync("Blueprints_twk_Abst_SF");
+await game.Grants.GiveItemAsync("Blueprints_twk_Abst.AbstractItems.RewireTool_AbsItm", loadPackage: true);  // both in one step
+```
+
+- Only standalone files can be loaded: the `+SeekFreePackage` packages, such as blueprints, notes, upgrades and each
+  mission's `*_AbstractInv*` package. Most objects of a level, such as its pickups, are only inside the level's file.
+- An object that nothing refers to is freed at the next garbage collection, so use it in the same frame.
+  `GiveItemAsync` with `loadPackage: true` does both in one step.
+- Tried in the game: `Blueprints_twk_Abst_SF` in Mission 6, where the rewire tool was then found and given. The seven
+  blueprints already in memory were not duplicated. No other package has been tried.
 
 ## Rules the library follows
 

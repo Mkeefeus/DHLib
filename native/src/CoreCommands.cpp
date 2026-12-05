@@ -13,6 +13,7 @@
 #include "InputCapture.h"
 #include "Objects.h"
 #include "Overlay.h"
+#include "Packages.h"
 #include "PickupRedirect.h"
 #include "Reflection.h"
 #include "SaveMarkers.h"
@@ -249,6 +250,10 @@ bool MarkerSet(const Args& args, std::string& output) {
 
 bool SoundLoad(const Args& args, std::string& output) { return sounds::Load(args[0], args[1], output); }
 
+// ----- packages -----------------------------------------------------------------------------------------------------
+
+bool PackageLoad(const Args& args, std::string& output) { return packages::Load(args[0], output); }
+
 // ----- textures -----------------------------------------------------------------------------------------------------
 
 bool TextureCreate(const Args& args, std::string& output) {
@@ -351,6 +356,7 @@ void AddCoreCommands(std::vector<CommandInfo>& table) {
         { "marker.expect",     3, "<player> <name> <id|none>",            MarkerExpect,     Thread::Game },
         { "marker.set",        3, "<player> <name> <id>",                 MarkerSet,        Thread::Game },
         { "sound.load",        2, "<bank> <event>",                       SoundLoad,        Thread::Game },
+        { "package.load",      1, "<file name without .upk>",             PackageLoad,      Thread::Game },
         { "texture.create",    4, "<package.name> <width> <height> <hex pixels>", TextureCreate, Thread::Game },
         { "events.watch",      1, "<class> [function] [block]",                   EventsWatch,      Thread::Game },
         { "events.unwatch",    0, "[class]",                              EventsUnwatch,    Thread::Game },

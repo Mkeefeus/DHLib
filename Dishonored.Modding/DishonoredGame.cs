@@ -35,6 +35,7 @@ public sealed partial class DishonoredGame : IAsyncDisposable
         Shop = new Shop(bridge, Events);
         MainMenu = new MainMenu(bridge, Events);
         Sounds = new Sounds(bridge);
+        Packages = new Packages(bridge);
         Icons = new Icons(bridge);
         PickupDisplays = new PickupDisplays(bridge, Sounds, Icons);
         Grants = new Grants(bridge, console, PickupDisplays);
@@ -50,6 +51,9 @@ public sealed partial class DishonoredGame : IAsyncDisposable
 
     /// <summary>Loads sounds that the current level does not have.</summary>
     public Sounds Sounds { get; }
+
+    /// <summary>Loads package files that the current level did not load, such as the one with the rewire tool.</summary>
+    public Packages Packages { get; }
 
     /// <summary>Adds icons for popups.</summary>
     public Icons Icons { get; }

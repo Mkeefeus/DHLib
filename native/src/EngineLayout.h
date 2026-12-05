@@ -24,6 +24,7 @@ inline constexpr uintptr_t AkBankLoad = 0x004C7210;       // loads "<object name
 inline constexpr uintptr_t AkBankUnload = 0x004C7680;     // does nothing if m_AkPackageID is 0, thiscall
 inline constexpr uintptr_t AkEventUpdateId = 0x004C7840;  // sets m_akID from the object's name, thiscall
 inline constexpr uintptr_t TextureUpdateResource = 0x00565990;  // UTexture::UpdateResource, sends the pixels to the GPU, thiscall
+inline constexpr uintptr_t LoadPackage = 0x004A9F60;  // UObject::LoadPackage(outer, file name, flags), cdecl, returns the package or null
 
 // Engine classes that are not UObjects
 inline constexpr uintptr_t TextureMipDataVtable = 0x00FF07E4;  // the bulk data inside FTexture2DMipMap
@@ -36,6 +37,7 @@ inline constexpr uint8_t AkBankLoadPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF
 inline constexpr uint8_t AkBankUnloadPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x78, 0x65, 0xF1, 0x00 };
 inline constexpr uint8_t AkEventUpdateIdPrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x78, 0x65, 0xF1, 0x00 };
 inline constexpr uint8_t TextureUpdateResourcePrologue[10] = { 0x56, 0x8B, 0xF1, 0x80, 0xBE, 0x14, 0x01, 0x00, 0x00, 0x1A };
+inline constexpr uint8_t LoadPackagePrologue[10] = { 0x55, 0x8B, 0xEC, 0x6A, 0xFF, 0x68, 0x9D, 0xED, 0xF1, 0x00 };
 
 // Virtual function table slots
 inline constexpr int ProcessEventVtableSlot = 59;
