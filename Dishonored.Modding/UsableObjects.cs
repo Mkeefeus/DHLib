@@ -22,6 +22,7 @@ public sealed record UsableObject(string Actor, float X, float Y, float Z)
 /// <param name="Name">The object's name, the first line.</param>
 /// <param name="Text">
 /// The action line. Key names in backquotes, such as <c>`GBA_Use`</c>, are drawn as the key the player has bound.
+/// <c>&lt;br /&gt;</c> starts a second line, as the game shows a tap above a hold.
 /// </param>
 public sealed record UsablePrompt(string Name, string Text);
 
@@ -43,6 +44,7 @@ public sealed partial class UsableObjects
     private const string TweakProperty = "m_pUsableObjTweaks";
     private const string PromptProperty = "m_pInteractableTweaks";
     private const string ToggleFunction = "OnToggle";
+    private const string DeletedProperty = "bDeleteMe";  // set on an actor the game has destroyed but not yet cleaned up
 
     private readonly BridgeClient _bridge;
     private readonly GameEvents _events;
@@ -62,6 +64,11 @@ public sealed partial class UsableObjects
     public event Action<string>? Toggled;
 
     /// <summary>Finds the usable objects in the loaded levels that use a tweak.</summary>
+    /// <remarks>
+    /// Destroyed actors are left out. A level script can destroy a usable object and use another in its place (the hub's
+    /// visit 2 does this with Corvo's bed), and the destroyed one stays findable, still answering property reads, until
+    /// the engine cleans it up.
+    /// </remarks>
     /// <param name="tweak">The tweak's path, such as <c>Hub_Twk.mattress_01_twk</c>.</param>
     /// <param name="searchLimit">How many usable objects to look through. Default 1500.</param>
     /// <returns>The objects, in the order the game lists them.</returns>
@@ -80,11 +87,19 @@ public sealed partial class UsableObjects
         var matching = actors.Where((_, i) => tweaks[i].IsOk && tweaks[i].Output == tweak).ToList();
         if (matching.Count == 0) return [];
 
-        var places = await _bridge.RunBatchAsync(matching.Select(actor => new BridgeCommand("property.get", actor, "Location")).ToList());
+        // Location and the deleted flag of each match, in one batch: two commands per actor.
+        var reads = await _bridge.RunBatchAsync(matching.SelectMany(actor => new[]
+        {
+            new BridgeCommand("property.get", actor, "Location"),
+            new BridgeCommand("property.get", actor, DeletedProperty),
+        }).ToList());
         var result = new List<UsableObject>();
         for (int i = 0; i < matching.Count; i++)
         {
-            Match m = places[i].IsOk ? LocationPattern().Match(places[i].Output) : Match.Empty;
+            var place = reads[2 * i];
+            var deleted = reads[2 * i + 1];
+            if (!deleted.IsOk || deleted.Output == "True") continue;
+            Match m = place.IsOk ? LocationPattern().Match(place.Output) : Match.Empty;
             if (m.Success) result.Add(new UsableObject(matching[i], Float(m, 1), Float(m, 2), Float(m, 3)));
         }
         return result;
@@ -92,12 +107,26 @@ public sealed partial class UsableObjects
 
     /// <summary>Reads whether each object can be used.</summary>
     /// <param name="actors">The actors' paths.</param>
-    /// <returns>One value per actor: its state, or null if the actor is gone (its level was unloaded).</returns>
+    /// <returns>
+    /// One value per actor: its state, or null if the actor is gone (its level was unloaded, or the game destroyed it).
+    /// </returns>
     public async Task<IReadOnlyList<bool?>> ReadEnabledAsync(IReadOnlyList<string> actors)
     {
         if (actors.Count == 0) return [];
-        var read = await _bridge.RunBatchAsync(actors.Select(actor => new BridgeCommand("property.get", actor, "m_bEnabled")).ToList());
-        return read.Select(result => result.IsOk ? result.Output == "True" : (bool?)null).ToList();
+        var read = await _bridge.RunBatchAsync(actors.SelectMany(actor => new[]
+        {
+            new BridgeCommand("property.get", actor, "m_bEnabled"),
+            new BridgeCommand("property.get", actor, DeletedProperty),
+        }).ToList());
+        var states = new List<bool?>(actors.Count);
+        for (int i = 0; i < actors.Count; i++)
+        {
+            var enabled = read[2 * i];
+            var deleted = read[2 * i + 1];
+            bool gone = !enabled.IsOk || !deleted.IsOk || deleted.Output == "True";
+            states.Add(gone ? null : enabled.Output == "True");
+        }
+        return states;
     }
 
     /// <summary>Makes objects usable or not, in one game frame. A disabled object shows no prompt.</summary>

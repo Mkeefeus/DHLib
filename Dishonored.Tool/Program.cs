@@ -23,6 +23,7 @@ const string Usage = """
     dhmod found Coins|Runes|BoneCharms <n>  Add to an end-screen Found counter
     dhmod message <text>                Show a HUD message
     dhmod watch-pickups <seconds>       Print pickups as the player takes them
+    dhmod watch-toggles <seconds>       Print usable objects as the game switches them on or off
     dhmod watch-notes <seconds>         Print letters, books and audiographs as they are read, and pickups
     dhmod monitor <seconds>             Print mission completions and flags turning on
     dhmod grant coins|runes <n>
@@ -43,6 +44,8 @@ const string Usage = """
     dhmod lock-mission-list             Lock every mission in the open Missions list until it builds its items again
     dhmod visit                         Show the hub visit the player is in
     dhmod view                          Show the map, whether the player is free, where they stand and the crosshair actor
+    dhmod showpos [seconds]             Draw the map, position and crosshair actor at the top of the screen until Ctrl+C
+    dhmod showpos on|off                The same in a hidden background process, so this window stays free
     dhmod adrenaline [on|off]           Show or set whether adrenaline is enabled
     dhmod snapshot save|compare|apply <file>  Save the player's state to a JSON file, compare with it, or apply it
     dhmod strip-m6                      Strip the player into the gear backup exactly as the travel to Mission 6 does
@@ -256,6 +259,15 @@ try
             }
             break;
 
+        case "watch-toggles" when rest.Length >= 1:
+            // Prints each usable object the game switches on or off (its OnToggle). Our own SetEnabledAsync does not show here.
+            game.Usables.Toggled += actor => Console.WriteLine($"{DateTime.Now:HH:mm:ss} toggled {actor}");
+            await game.Usables.WatchTogglesAsync();
+            Console.WriteLine("watching");
+            await Task.Delay(TimeSpan.FromSeconds(int.Parse(rest[0])));
+            await game.Usables.StopWatchingTogglesAsync();
+            break;
+
         case "watch-notes" when rest.Length >= 1:
             await game.Notes.StartAsync();
             Console.WriteLine("watching");
@@ -437,6 +449,23 @@ try
             if (rest.Length > 1) await Task.Delay(TimeSpan.FromSeconds(int.Parse(rest[1])));
             break;
 
+        case "showpos" when rest is ["on"]:
+            if (!await ShowPositionInBackgroundAsync()) return 1;
+            break;
+
+        case "showpos" when rest is ["off"]:
+            await StopShowingPositionAsync(game);
+            break;
+
+        case "showpos" when rest is ["run"]:
+            // The hidden process that "showpos on" starts.
+            await ShowPositionAsync(game, null, background: true);
+            break;
+
+        case "showpos" when rest is [] or [_]:
+            await ShowPositionAsync(game, rest.Length == 1 ? TimeSpan.FromSeconds(int.Parse(rest[0])) : null, background: false);
+            break;
+
         case "usables" when rest.Length >= 1:
             var usables = await game.Usables.FindAsync(rest[0]);
             var enabled = await game.Usables.ReadEnabledAsync(usables.Select(u => u.Actor).ToList());
@@ -474,6 +503,142 @@ static Task GrantAsync(DishonoredGame game, string[] a) => a[0] switch
     _ => throw new FormatException($"unknown grant: {a[0]}"),
 };
 
+// Starts a hidden dhmod that runs "showpos run", and waits until it is drawing. Returns false if it could not start.
+static async Task<bool> ShowPositionInBackgroundAsync()
+{
+    if (EventWaitHandle.TryOpenExisting(ShowPosition.StopEventName, out var existing))
+    {
+        existing.Dispose();
+        Console.WriteLine("showpos is already on");
+        return true;
+    }
+
+    // Under "dotnet dhmod.dll" the process is dotnet itself, so the worker needs the assembly path as well.
+    string executable = Environment.ProcessPath ?? throw new InvalidOperationException("no process path");
+    var start = new System.Diagnostics.ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true };
+    if (Path.GetFileNameWithoutExtension(executable).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        start.ArgumentList.Add(System.Reflection.Assembly.GetEntryAssembly()!.Location);
+    start.ArgumentList.Add("showpos");
+    start.ArgumentList.Add("run");
+    using var worker = System.Diagnostics.Process.Start(start) ?? throw new InvalidOperationException("dhmod did not start");
+
+    // The worker creates the stop event once it is connected, so its existence means it is running.
+    for (int waited = 0; waited < 10_000; waited += 100)
+    {
+        if (EventWaitHandle.TryOpenExisting(ShowPosition.StopEventName, out var started))
+        {
+            started.Dispose();
+            Console.WriteLine($"showpos on (process {worker.Id}); \"dhmod showpos off\" to stop");
+            return true;
+        }
+        if (worker.HasExited)
+        {
+            Console.Error.WriteLine($"error: the showpos process ended with code {worker.ExitCode} (bridge not loaded?)");
+            return false;
+        }
+        await Task.Delay(100);
+    }
+    Console.Error.WriteLine("error: the showpos process did not start drawing within 10 seconds");
+    return false;
+}
+
+// Tells the hidden process to stop, waits for it to go, then clears the overlay. The overlay stays on screen when its
+// client dies, so the clear also removes what a crashed worker left behind.
+static async Task StopShowingPositionAsync(DishonoredGame game)
+{
+    if (EventWaitHandle.TryOpenExisting(ShowPosition.StopEventName, out var stopEvent))
+    {
+        stopEvent.Set();
+        stopEvent.Dispose(); // the event disappears once the worker closes its handle too
+        for (int waited = 0; waited < 5_000 && EventWaitHandle.TryOpenExisting(ShowPosition.StopEventName, out var still); waited += 100)
+        {
+            still.Dispose();
+            await Task.Delay(100);
+        }
+        Console.WriteLine("showpos off");
+    }
+    else
+    {
+        Console.WriteLine("showpos was not on; clearing the overlay anyway");
+    }
+    await game.Overlay.ClearAsync();
+}
+
+// Redraws the player's view at the top of the screen every 200 ms until stopped, then clears the overlay. In the
+// foreground, Ctrl+C or the time limit stops it; in the background, "showpos off". The overlay holds one set of
+// elements, so this replaces whatever another client is drawing.
+static async Task ShowPositionAsync(DishonoredGame game, TimeSpan? limit, bool background)
+{
+    using var stop = limit is { } time ? new CancellationTokenSource(time) : new CancellationTokenSource();
+    EventWaitHandle? stopEvent = null;
+    RegisteredWaitHandle? stopWait = null;
+    if (background)
+    {
+        stopEvent = new EventWaitHandle(false, EventResetMode.ManualReset, ShowPosition.StopEventName, out bool createdNew);
+        if (!createdNew)
+        {
+            stopEvent.Dispose(); // another worker is already drawing
+            return;
+        }
+        stopWait = ThreadPool.RegisterWaitForSingleObject(stopEvent, (_, _) => stop.Cancel(), null, Timeout.Infinite, executeOnlyOnce: true);
+    }
+    ConsoleCancelEventHandler onCtrlC = (_, e) => { e.Cancel = true; stop.Cancel(); };
+    Console.CancelKeyPress += onCtrlC;
+    if (!background) Console.WriteLine("showing the position; Ctrl+C to stop");
+    var barColor = new OverlayColor(0, 0, 0, 160);
+    var textColor = new OverlayColor(235, 225, 200);
+    string? lastError = null;
+    try
+    {
+        while (!stop.IsCancellationRequested)
+        {
+            try
+            {
+                string line = await game.Player.ReadViewAsync() is { } view
+                    ? $"{view.Map}   {view.X:0} {view.Y:0} {view.Z:0}{(view.CrosshairActor is { } actor ? $"   {actor[(actor.LastIndexOf('.') + 1)..]}" : "")}"
+                    : "loading";
+                await game.Overlay.ShowAsync(
+                [
+                    new OverlayRect(0.25f, 0.01f, 0.5f, 0.05f, barColor),
+                    new OverlayText(0.26f, 0.018f, line, 0.8f, textColor),
+                ]);
+                lastError = null;
+            }
+            catch (BridgeException exception) when (exception.Message != lastError)
+            {
+                // Said once per new error, not every frame (a load, or the main menu).
+                Console.WriteLine($"no answer: {exception.Message}");
+                lastError = exception.Message;
+            }
+            catch (BridgeException)
+            {
+            }
+            try
+            {
+                await Task.Delay(200, stop.Token);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+    }
+    finally
+    {
+        Console.CancelKeyPress -= onCtrlC;
+        try
+        {
+            await game.Overlay.ClearAsync();
+        }
+        catch (BridgeException exception)
+        {
+            Console.WriteLine($"could not clear the overlay: {exception.Message}");
+        }
+        // Last, so "showpos off" sees the event go only after the overlay is cleared.
+        stopWait?.Unregister(null);
+        stopEvent?.Dispose();
+    }
+}
+
 static float Float(string text) => float.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
 
 static void PrintStates(IReadOnlyDictionary<PickupId, PickupState> states)
@@ -499,4 +664,11 @@ static async Task SnapshotAsync(DishonoredGame game, string action, string file)
             Console.WriteLine(PlayerSnapshots.Compare(stored, await game.Snapshots.ReadAsync()));
             break;
     }
+}
+
+// Shared between "showpos on|off" and the hidden worker. The worker owns the event while it runs, so the event existing
+// means a worker is drawing, and setting it stops the worker.
+internal static class ShowPosition
+{
+    internal const string StopEventName = @"Local\dhmod-showpos-stop";
 }
