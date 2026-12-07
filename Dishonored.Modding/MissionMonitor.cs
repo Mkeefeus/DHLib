@@ -61,8 +61,15 @@ public sealed partial class MissionMonitor
     private static readonly Dictionary<string, int> ScreenMissions = new(StringComparer.Ordinal)
     {
         // From each mission's Twk_MissionStats tweak (m_BackgroundImagePath).
-        ["Prison"] = 0, ["Overseer"] = 1, ["Brothel"] = 2, ["Bridge"] = 3, ["Boyle"] = 4,
-        ["TowerRet"] = 5, ["Flooded"] = 6, ["Hub"] = 7, ["LightH"] = 8,
+        ["Prison"] = 0,
+        ["Overseer"] = 1,
+        ["Brothel"] = 2,
+        ["Bridge"] = 3,
+        ["Boyle"] = 4,
+        ["TowerRet"] = 5,
+        ["Flooded"] = 6,
+        ["Hub"] = 7,
+        ["LightH"] = 8,
     };
 
 

@@ -59,9 +59,15 @@ public sealed class EndScreen
     // The end screen's backdrop package names the mission: UI_MissionStatsBg_<name>.
     private static readonly Dictionary<string, Mission> Backgrounds = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Prison"] = Mission.Prison, ["Overseer"] = Mission.Overseer, ["Brothel"] = Mission.GoldenCat, ["Bridge"] = Mission.Bridge,
-        ["Boyle"] = Mission.Boyle, ["TowerRet"] = Mission.TowerReturn, ["Flooded"] = Mission.FloodedDistrict,
-        ["Hub"] = Mission.PubAssault, ["LightH"] = Mission.Lighthouse,
+        ["Prison"] = Mission.Prison,
+        ["Overseer"] = Mission.Overseer,
+        ["Brothel"] = Mission.GoldenCat,
+        ["Bridge"] = Mission.Bridge,
+        ["Boyle"] = Mission.Boyle,
+        ["TowerRet"] = Mission.TowerReturn,
+        ["Flooded"] = Mission.FloodedDistrict,
+        ["Hub"] = Mission.PubAssault,
+        ["LightH"] = Mission.Lighthouse,
     };
 
     private readonly BridgeClient _bridge;
