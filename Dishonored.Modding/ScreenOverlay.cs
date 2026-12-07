@@ -168,8 +168,12 @@ public sealed class ScreenOverlay
     /// by a real reference from one pinned <c>ObjectReferencer</c> that the game knows nothing about.
     /// </remarks>
     /// <param name="path">Object path. A name ending in <c> -nopack</c> is tried automatically.</param>
-    /// <returns>The object's full path, or null if it is not in memory right now.</returns>
-    public async Task<string?> KeepLoadedAsync(string path)
+    /// <param name="packageFile">
+    /// The standalone package file that holds the object, such as <c>UI_Loading_SF_LOC_INT</c>. If the object is not in memory, this
+    /// file is loaded and the object held in the same frame, before the engine can free it again. Null only looks in memory.
+    /// </param>
+    /// <returns>The object's full path, or null if it is not in memory right now and could not be loaded.</returns>
+    public async Task<string?> KeepLoadedAsync(string path, string? packageFile = null)
     {
         foreach (string candidate in new[] { path, path + " -nopack" })
         {
@@ -180,7 +184,22 @@ public sealed class ScreenOverlay
                 (await _bridge.RunAsync("array.append", holder, HolderArray, candidate)).RequireOk();
             return candidate;
         }
-        return null;
+        if (packageFile is null) return null;
+        return await LoadAndKeepAsync(path, packageFile);
+    }
+
+    // Not in memory: load its package, pin it and hold it in one frame. A loaded object nothing refers to is freed at the
+    // next garbage collection.
+    private async Task<string?> LoadAndKeepAsync(string path, string packageFile)
+    {
+        string holder = await HolderAsync();
+        var results = await _bridge.RunBatchAsync(
+        [
+            new BridgeCommand("package.load", packageFile),
+            new BridgeCommand("object.pin", path),
+            new BridgeCommand("array.append", holder, HolderArray, path),
+        ], stopOnError: true);
+        return results.All(result => result.IsOk) ? path : null;
     }
 
     private async Task<string> HolderAsync()

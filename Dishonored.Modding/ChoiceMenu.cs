@@ -25,6 +25,8 @@ public sealed class ChoiceMenu
     private const string Controller = GamePaths.PersistentLevel + ".DishonoredPlayerController";
     private const string TitleFontPath = "UI_Loading.Emerge_BF";
     private const string BodyFontPath = "UI_Loading.ChaletComprime-CologneEighty";
+    // The loading screen's localized package: fonts are localized, so they are here and not in UI_Loading_SF.
+    private const string FontPackageFile = "UI_Loading_SF_LOC_INT";
     private const string SelectionTexturePath = "UI_OptionsMenu.OptionsMenu_I4A";
     private const string TitleBarTexturePath = "UI_PauseMenu.p_pauseMenu_titleBar";  // in memory once the pause menu has been opened
     private const string CursorTexturePath = "UI_Global.Global_I1A";
@@ -393,11 +395,12 @@ public sealed class ChoiceMenu
         foreach (var result in results) result.RequireOk();
     }
 
-    // Missing assets are retried each time, and the menu falls back to plain ones meanwhile.
+    // Missing assets are retried each time, and the menu falls back to plain ones meanwhile. The fonts are loaded from
+    // their package when the game has already freed them, so a client that starts after a level load still gets them.
     private async Task LoadAssetsAsync()
     {
-        _titleFont ??= await _overlay.KeepLoadedAsync(TitleFontPath);
-        _bodyFont ??= await _overlay.KeepLoadedAsync(BodyFontPath);
+        _titleFont ??= await _overlay.KeepLoadedAsync(TitleFontPath, FontPackageFile);
+        _bodyFont ??= await _overlay.KeepLoadedAsync(BodyFontPath, FontPackageFile);
         _selectionTexture ??= await _overlay.KeepLoadedAsync(SelectionTexturePath);
         _titleBarTexture ??= await _overlay.KeepLoadedAsync(TitleBarTexturePath);
         _cursorTexture ??= await _overlay.KeepLoadedAsync(CursorTexturePath);
